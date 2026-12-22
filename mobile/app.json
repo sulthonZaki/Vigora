@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Vigora",
+    "slug": "vigora",
+    "version": "0.1.0",
+    "scheme": "vigora",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": ["android", "web"],
+    "android": { "package": "com.vigora.personal" },
+    "plugins": ["expo-router"]
+  }
+}

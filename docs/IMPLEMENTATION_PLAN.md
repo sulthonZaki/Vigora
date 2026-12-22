@@ -1,0 +1,24 @@
+# Vigora · Urutan pengerjaan
+
+Selesaikan satu pengujian sebelum berpindah tahap. Tandai tahap setelah diuji pada perangkat. Paket ini memulai tahap 1.
+
+| Tahap | Pekerjaan | Bukti selesai |
+| --- | --- | --- |
+| 1 | Jalankan proyek di [README](../README.md) dan ubah tagline | Logo dan teks baru terlihat di POCO F6 |
+| 2 | Cocokkan 01 dan 02 dengan Stitch, tambahkan tombol untuk melanjutkan | Setelah Splash, Welcome tampil dan tombol meneruskan ke tampilan 03 |
+| 3 | Buat komponen form, SQLite, profil uji lokal 04–08 dan Beranda 09 | Isi sekali, tutup aplikasi, buka lagi dan lihat nama di Beranda |
+| 4 | Buat navigasi lima tab dan halaman profil 35–37, uji izin notifikasi | Tiap tab bisa dibuka dan preferensi bertahan |
+| 5 | Buat pustaka gerakan, program dan jadwal 10–17 | Pilih satu program dan satu sesi kustom dari HP |
+| 6 | Buat sesi aktif 18–20, timer dan riwayat 15 | Lanjutkan draf, simpan sekali dan periksa ringkasan |
+| 7 | Tambah nutrisi 21–26 dari input manual, katalog, barcode dan air | Hitung ulang setelah edit porsi, uji barcode tidak dikenal |
+| 8 | Buat progres 27–31 | Grafik, rekor dan foto lokal bertahan setelah aplikasi ditutup |
+| 9 | Uji development build, login 03, FastAPI, MySQL dan pengaturan data 38 | Akun lain ditolak. Uji sinkronisasi ulang tanpa duplikasi dan pemulihan cadangan |
+| 10 | Uji kelayakan AI di 34 sebelum menghubungkan chat 32 dan rekomendasi 33 | Tampilkan kemampuan aktual dan minta konfirmasi sebelum menerapkan saran |
+| 11 | Buat APK rilis pribadi dan simpan kunci penandatanganan di tempat aman | Pasang, matikan laptop, catat saat offline, mulai ulang HP dan uji sinkronisasi saat daring |
+
+## Batas pengujian
+
+- Pisahkan profil uji dari data akun sebenarnya. Tahap pengembangan lokal tidak boleh melewati autentikasi di versi rilis.
+- Mulai tabel lokal dengan UUID dan siapkan antrean sejak catatan pertama. Uji API dengan data contoh sebelum memakai data pribadi.
+- Periksa biaya hosting sebelum mengaktifkan sinkronisasi dan masuk Google. Jika layanan belum tersedia, tandai fitur belum aktif.
+- Simpan cadangan sebelum migrasi, pembaruan APK atau pemasangan ulang. Uji pembaruan tanpa mencopot versi lama.
