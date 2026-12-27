@@ -1,0 +1,139 @@
+import { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import { GoogleSignin } from "@react-native-google-signin/google-signin";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { getProfile, type Profile } from "../data/profile";
+import { colors } from "../theme/tokens";
+
+export default function HomeScreen() {
+  const router = useRouter();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const googleUser = GoogleSignin.getCurrentUser();
+
+        if (!googleUser) {
+          router.replace("/login");
+          return;
+        }
+
+        const storedProfile = await getProfile(googleUser.user.id);
+
+        if (!storedProfile) {
+          router.replace("/profile-setup");
+          return;
+        }
+
+        setProfile(storedProfile);
+      } catch {
+        router.replace("/login");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    void load();
+  }, [router]);
+
+  if (loading || !profile) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator color={colors.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.screen}>
+      <Text style={styles.eyebrow}>BERANDA</Text>
+      <Text style={styles.title}>Halo, {profile.name} 👋</Text>
+      <Text style={styles.subtitle}>
+        Perjalanan fitness-mu dimulai dari sini.
+      </Text>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Profil saat ini</Text>
+        <Text style={styles.metric}>Tinggi badan {profile.height_cm} cm</Text>
+        <Text style={styles.metric}>Berat badan {profile.weight_kg} kg</Text>
+      </View>
+
+      <Pressable
+        style={styles.button}
+        onPress={() => router.push("/profile-setup")}
+        accessibilityRole="button"
+      >
+        <Text style={styles.buttonText}>Edit profil</Text>
+      </Pressable>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    justifyContent: "center",
+    backgroundColor: colors.canvas,
+  },
+  screen: {
+    flex: 1,
+    padding: 24,
+    backgroundColor: colors.canvas,
+  },
+  eyebrow: {
+    marginTop: 24,
+    color: colors.tealText,
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 1,
+  },
+  title: {
+    marginTop: 12,
+    color: colors.ink,
+    fontSize: 28,
+    fontWeight: "800",
+  },
+  subtitle: {
+    marginTop: 8,
+    color: colors.textSecondary,
+    fontSize: 16,
+  },
+  card: {
+    marginTop: 28,
+    padding: 20,
+    borderRadius: 8,
+    backgroundColor: colors.surface,
+  },
+  cardTitle: {
+    color: colors.ink,
+    fontSize: 18,
+    fontWeight: "700",
+  },
+  metric: {
+    marginTop: 14,
+    color: colors.textSecondary,
+    fontSize: 16,
+  },
+  button: {
+    minHeight: 52,
+    marginTop: 24,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.primary,
+  },
+  buttonText: {
+    color: colors.ink,
+    fontSize: 16,
+    fontWeight: "700",
+  },
+});

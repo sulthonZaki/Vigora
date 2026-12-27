@@ -6,8 +6,42 @@
     "scheme": "vigora",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "platforms": ["android", "web"],
-    "android": { "package": "com.vigora.personal" },
-    "plugins": ["expo-router"]
+    "platforms": [
+      "android",
+      "web"
+    ],
+    "android": {
+      "package": "com.vigora.personal"
+    },
+    "plugins": [
+      "expo-router",
+      "@react-native-google-signin/google-signin",
+      [
+        "expo-camera",
+        {
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "microphonePermission": false
+        }
+      ],
+      "expo-notifications",
+      "expo-secure-store",
+      "expo-splash-screen"
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "3040a285-0416-4fb1-8b47-02e8a3b0b06a"
+      }
+    }
   }
 }
