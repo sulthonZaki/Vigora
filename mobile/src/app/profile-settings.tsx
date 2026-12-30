@@ -1,25 +1,253 @@
-import { useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { Action, Card, Heading, label, number, ProfilePage, Row, Section, s } from '../components/Dashboard';
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Keyboard,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import { GoogleSignin } from "@react-native-google-signin/google-signin";
+
+import {
+  Action,
+  Card,
+  Heading,
+  font,
+  label,
+  number,
+  Row,
+  s,
+  useDashboardProfile,
+} from "../components/Dashboard";
+import { saveProfile } from "../data/profile";
+import { colors } from "../theme/tokens";
+
+const fields = [
+  { key: "name", label: "Nama tampilan", keyboard: "default" },
+  { key: "height", label: "Tinggi badan (cm)", keyboard: "decimal-pad" },
+  { key: "weight", label: "Berat badan (kg)", keyboard: "decimal-pad" },
+] as const;
+
+type ProfileDraft = Record<(typeof fields)[number]["key"], string>;
 
 export default function ProfileSettingsScreen() {
   const router = useRouter();
-  const [signingOut, setSigningOut] = useState(false);
-  const logout = async () => {
-    if (signingOut) return;
-    setSigningOut(true);
-    try { await GoogleSignin.signOut(); router.replace('/login'); }
-    catch { Alert.alert('Tidak dapat keluar', 'Coba lagi.'); }
-    finally { setSigningOut(false); }
-  };
-  return <ProfilePage>{profile => <>
-    <Pressable accessibilityRole="button" hitSlop={8} onPress={() => router.back()}><Text style={s.link}>‹ Kembali</Text></Pressable>
-    <Heading title="Profil & Pengaturan" />
-    <Card><Row icon="profile" title={profile.name} detail={`${number(profile.height_cm)} cm · ${number(profile.weight_kg)} kg`} /><View style={s.divider} /><Row icon="target" title="Target fitness" detail={label(profile.goal)} /><Row icon="workout" title="Program latihan" detail={label(profile.workout_program)} /></Card>
-    <Section title="Pengaturan profil" />
-    <Card><Row icon="settings" title="Perbarui profil awal" detail="Buka kembali langkah pengisian profil." onPress={() => router.push('/profile-setup')} /></Card>
-    <Action secondary icon="logout" text={signingOut ? 'Keluar...' : 'Keluar dari akun'} onPress={() => { void logout(); }} />
-  </>}</ProfilePage>;
+  const { profile, loading, error, retry } = useDashboardProfile();
+  const [draft, setDraft] = useState<ProfileDraft | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  function goBack() {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/home");
+    }
+  }
+
+  async function handleSave() {
+    if (!profile || !draft || busy) return;
+
+    const name = draft.name.trim();
+    const height = Number(draft.height.trim().replace(",", "."));
+    const weight = Number(draft.weight.trim().replace(",", "."));
+
+    if (
+      !name ||
+      !Number.isFinite(height) ||
+      !Number.isFinite(weight) ||
+      height <= 0 ||
+      weight <= 0
+    ) {
+      Alert.alert(
+        "Periksa isian",
+        "Isi nama dan masukkan tinggi serta berat lebih dari nol.",
+      );
+      return;
+    }
+
+    Keyboard.dismiss();
+    setBusy(true);
+
+    try {
+      if (GoogleSignin.getCurrentUser()?.user.id !== profile.owner_id) {
+        router.replace("/login");
+        return;
+      }
+
+      await saveProfile({
+        owner_id: profile.owner_id,
+        name,
+        height_cm: height,
+        weight_kg: weight,
+      });
+
+      setDraft(null);
+      retry();
+    } catch {
+      Alert.alert("Gagal menyimpan profil", "Silakan coba lagi.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleLogout() {
+    if (busy) return;
+    setBusy(true);
+
+    try {
+      await GoogleSignin.signOut();
+      router.replace("/login");
+    } catch {
+      Alert.alert("Tidak dapat keluar", "Silakan coba lagi.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <SafeAreaView style={s.center}>
+        <ActivityIndicator color={colors.primary} size="large" />
+      </SafeAreaView>
+    );
+  }
+
+  if (error || !profile) {
+    return (
+      <SafeAreaView style={s.center}>
+        <Text style={s.secondary}>{error || "Profil belum tersedia."}</Text>
+        <Action text="Coba lagi" onPress={retry} />
+        <Action text="Kembali" onPress={goBack} secondary />
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={s.page}>
+      <ScrollView
+        contentContainerStyle={s.content}
+        keyboardShouldPersistTaps="handled"
+      >
+        {draft ? (
+          <>
+            <Heading title="Edit Profil" />
+
+            <Card>
+              {fields.map((field) => (
+                <View key={field.key} style={styles.field}>
+                  <Text style={s.rowTitle}>{field.label}</Text>
+                  <TextInput
+                    accessibilityLabel={field.label}
+                    value={draft[field.key]}
+                    onChangeText={(value) =>
+                      setDraft((current) =>
+                        current ? { ...current, [field.key]: value } : null,
+                      )
+                    }
+                    keyboardType={field.keyboard}
+                    editable={!busy}
+                    style={styles.input}
+                  />
+                </View>
+              ))}
+            </Card>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: busy }}
+              disabled={busy}
+              onPress={handleSave}
+              style={[s.button, busy && styles.disabled]}
+            >
+              <Text style={s.buttonText}>
+                {busy ? "Menyimpan…" : "Simpan perubahan"}
+              </Text>
+            </Pressable>
+
+            <Action
+              text="Batal"
+              secondary
+              onPress={() => {
+                if (!busy) setDraft(null);
+              }}
+            />
+          </>
+        ) : (
+          <>
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={goBack}>
+              <Text style={s.link}>‹ Kembali</Text>
+            </Pressable>
+
+            <Heading title="Profil & Pengaturan" />
+
+            <Card>
+              <Row
+                icon="profile"
+                title={profile.name}
+                detail={`${number(profile.height_cm)} cm · ${number(profile.weight_kg)} kg`}
+              />
+              <View style={s.divider} />
+              <Row
+                icon="target"
+                title="Target fitness"
+                detail={label(profile.goal)}
+              />
+              <Row
+                icon="workout"
+                title="Program latihan"
+                detail={label(profile.workout_program)}
+              />
+            </Card>
+
+            <Action
+              text="Edit profil"
+              icon="profile"
+              onPress={() => {
+                if (busy) return;
+
+                setDraft({
+                  name: profile.name,
+                  height: String(profile.height_cm).replace(".", ","),
+                  weight: String(profile.weight_kg).replace(".", ","),
+                });
+              }}
+            />
+
+            <Action
+              secondary
+              icon="logout"
+              text={busy ? "Keluar…" : "Keluar dari akun"}
+              onPress={handleLogout}
+            />
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
 }
+
+const styles = StyleSheet.create({
+  field: {
+    gap: 8,
+  },
+  input: {
+    minHeight: 48,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: "#D5E4EB",
+    borderRadius: 8,
+    backgroundColor: colors.surface,
+    color: colors.ink,
+    fontFamily: font.regular,
+    fontSize: 16,
+  },
+  disabled: {
+    opacity: 0.6,
+  },
+});
