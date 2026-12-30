@@ -9,7 +9,7 @@ Selesaikan satu pengujian sebelum berpindah tahap. Tandai tahap setelah diuji pa
 | 3 | Buat komponen form, SQLite, profil uji lokal 04–08 dan Beranda 09 | Isi sekali, tutup aplikasi, buka lagi dan lihat nama di Beranda |
 | 4 | Buat navigasi lima tab dan halaman profil 35–37, uji izin notifikasi | Tiap tab bisa dibuka dan preferensi bertahan |
 | 5 | Buat pustaka gerakan, program dan jadwal 10–17 | Pilih satu program dan satu sesi kustom dari HP |
-| 6 | Buat sesi aktif 18–20, timer dan riwayat 15 | Lanjutkan draf, simpan sekali dan periksa ringkasan |
+| 6 | Buat sesi aktif 18–20, timer dan riwayat 15 | Preset sesi, timer aktif, pencatatan 3 set per gerakan, beban/repetisi, checklist set, catatan, penyimpanan SQLite, dan daftar riwayat sudah ditambahkan. Uji perangkat dan pemulihan sesi yang terputus masih tersisa |
 | 7 | Tambah nutrisi 21–26 dari input manual, katalog, barcode dan air | Input manual, kalkulasi porsi, hapus entri, dan pencatatan air lokal sudah ditambahkan. Katalog, barcode, serta uji perangkat masih tersisa |
 | 8 | Buat progres 27–31 | Pencatatan berat badan dan personal record lokal per akun sudah ditambahkan. Grafik tren, foto progres, dan uji persistensi di perangkat masih tersisa |
 | 9 | Uji development build, login 03, FastAPI, MySQL dan pengaturan data 38 | Akun lain ditolak. Uji sinkronisasi ulang tanpa duplikasi dan pemulihan cadangan |
