@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Card, Heading, ProfilePage, Section, s } from '../../components/Dashboard';
-import { finishWorkoutSession, getWorkoutSets, startWorkoutSession, updateWorkoutSet, type WorkoutSet } from '../../data/workout';
+import { finishWorkoutSession, getWorkoutHistory, getWorkoutSets, startWorkoutSession, updateWorkoutSet, type WorkoutSession, type WorkoutSet } from '../../data/workout';
 import { colors } from '../../theme/tokens';
 
 const presets = [
@@ -20,7 +20,7 @@ function SessionContent({ ownerId }: { ownerId: string }) {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [notes, setNotes] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);\n  const [history, setHistory] = useState<WorkoutSession[]>([]);
 
   useEffect(() => {
     if (startedAt === null) return;
@@ -70,6 +70,12 @@ function SessionContent({ ownerId }: { ownerId: string }) {
       <Text style={s.sectionTitle}>{preset.title}</Text>
       {preset.exercises.map((name,index) => <Text key={name} style={s.secondary}>{index+1}. {name}</Text>)}
       <Pressable disabled={busy} style={styles.primary} onPress={() => void begin(preset)}><Text style={styles.primaryText}>{busy ? 'Menyiapkan…' : 'Mulai sesi'}</Text></Pressable>
+    </Card>)}
+    <Section title="Riwayat latihan" />
+    {history.length === 0 ? <Card><Text style={s.secondary}>Belum ada sesi latihan yang selesai.</Text></Card> : history.map(item => <Card key={item.id}>
+      <Text style={s.sectionTitle}>{item.title}</Text>
+      <Text style={s.secondary}>{new Date(item.started_at).toLocaleString('id-ID')} · {item.finished_at ? clock(item.duration_seconds) : 'Belum selesai'}</Text>
+      {item.notes ? <Text style={s.secondary}>{item.notes}</Text> : null}
     </Card>)}
     <Text style={s.secondary}>Sesi, set, beban, repetisi, dan durasi disimpan secara lokal pada perangkat.</Text>
   </>;
