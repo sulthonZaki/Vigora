@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import * as SQLite from "expo-sqlite";
 import {
@@ -457,6 +458,7 @@ function WeeklyPlanner({ ownerId }: { ownerId: string }) {
 }
 
 export default function WorkoutScreen() {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [muscle, setMuscle] = useState("Semua");
   const [equipment, setEquipment] = useState("Semua");
