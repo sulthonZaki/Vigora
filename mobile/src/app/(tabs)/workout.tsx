@@ -480,6 +480,7 @@ export default function WorkoutScreen() {
       {(profile) => (
         <>
           <Heading title="Workout" />
+          <Action text="Mulai workout session" icon="workout" onPress={() => router.push('/workout-session')} />
 
           <Card tint>
             <View style={s.row}>
