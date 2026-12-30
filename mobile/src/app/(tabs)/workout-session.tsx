@@ -20,7 +20,8 @@ function SessionContent({ ownerId }: { ownerId: string }) {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [notes, setNotes] = useState('');
-  const [busy, setBusy] = useState(false);\n  const [history, setHistory] = useState<WorkoutSession[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [history, setHistory] = useState<WorkoutSession[]>([]);
 
   useEffect(() => {
     if (startedAt === null) return;
