@@ -11,7 +11,7 @@ Selesaikan satu pengujian sebelum berpindah tahap. Tandai tahap setelah diuji pa
 | 5 | Buat pustaka gerakan, program dan jadwal 10–17 | Pilih satu program dan satu sesi kustom dari HP |
 | 6 | Buat sesi aktif 18–20, timer dan riwayat 15 | Lanjutkan draf, simpan sekali dan periksa ringkasan |
 | 7 | Tambah nutrisi 21–26 dari input manual, katalog, barcode dan air | Input manual, kalkulasi porsi, hapus entri, dan pencatatan air lokal sudah ditambahkan. Katalog, barcode, serta uji perangkat masih tersisa |
-| 8 | Buat progres 27–31 | Grafik, rekor dan foto lokal bertahan setelah aplikasi ditutup |
+| 8 | Buat progres 27–31 | Pencatatan berat badan dan personal record lokal per akun sudah ditambahkan. Grafik tren, foto progres, dan uji persistensi di perangkat masih tersisa |
 | 9 | Uji development build, login 03, FastAPI, MySQL dan pengaturan data 38 | Akun lain ditolak. Uji sinkronisasi ulang tanpa duplikasi dan pemulihan cadangan |
 | 10 | Uji kelayakan AI di 34 sebelum menghubungkan chat 32 dan rekomendasi 33 | Tampilkan kemampuan aktual dan minta konfirmasi sebelum menerapkan saran |
 | 11 | Buat APK rilis pribadi dan simpan kunci penandatanganan di tempat aman | Pasang, matikan laptop, catat saat offline, mulai ulang HP dan uji sinkronisasi saat daring |
