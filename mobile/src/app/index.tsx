@@ -1,27 +1,97 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { Image } from "expo-image";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   useFonts,
   PlusJakartaSans_500Medium,
   PlusJakartaSans_800ExtraBold,
 } from "@expo-google-fonts/plus-jakarta-sans";
+import {
+  GoogleSignin,
+  isSuccessResponse,
+} from "@react-native-google-signin/google-signin";
+
+import { getProfile, type Profile } from "../data/profile";
 import { colors } from "../theme/tokens";
+
+type AppRoute =
+  | "/profile-setup"
+  | "/goal"
+  | "/workout-preferences"
+  | "/nutrition-target"
+  | "/home";
+
+function getNextRoute(profile: Profile | null): AppRoute {
+  if (!profile) return "/profile-setup";
+  if (!profile.goal) return "/goal";
+  if (!profile.workout_program) return "/workout-preferences";
+  if (profile.calorie_target === null) return "/nutrition-target";
+
+  return "/home";
+}
 
 export default function StartScreen() {
   const router = useRouter();
   const [showWelcome, setShowWelcome] = useState(false);
+
   const [loaded, error] = useFonts({
     PlusJakartaSans_500Medium,
     PlusJakartaSans_800ExtraBold,
   });
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowWelcome(true), 2000);
-    return () => clearTimeout(timer);
-  }, []);
+    let active = true;
+
+    async function initializeApp() {
+      try {
+        // Tampilkan splash sebentar sebelum memeriksa sesi.
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+
+        if (!active) return;
+
+        let ownerId = GoogleSignin.getCurrentUser()?.user.id ?? null;
+
+        // Pulihkan akun Google jika sebelumnya sudah login.
+        if (!ownerId && GoogleSignin.hasPreviousSignIn()) {
+          try {
+            const response = await GoogleSignin.signInSilently();
+
+            if (response.type === "success") {
+              ownerId = response.data.user.id;
+            }
+          } catch {
+            // Jika pemulihan gagal, tampilkan Welcome.
+            ownerId = null;
+          }
+        }
+
+        if (!active) return;
+
+        if (ownerId) {
+          const profile = await getProfile(ownerId);
+
+          if (!active) return;
+
+          router.replace(getNextRoute(profile));
+          return;
+        }
+      } catch {
+        // Jika pemeriksaan gagal, pengguna dapat login ulang.
+      }
+
+      if (active) {
+        setShowWelcome(true);
+      }
+    }
+
+    void initializeApp();
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   if (!loaded && !error) {
     return <View style={styles.screen} />;
@@ -42,7 +112,9 @@ export default function StartScreen() {
         <Text
           style={[
             styles.title,
-            loaded && { fontFamily: "PlusJakartaSans_800ExtraBold" },
+            loaded && {
+              fontFamily: "PlusJakartaSans_800ExtraBold",
+            },
           ]}
         >
           VIGORA
@@ -53,7 +125,9 @@ export default function StartScreen() {
             <Text
               style={[
                 styles.description,
-                loaded && { fontFamily: "PlusJakartaSans_500Medium" },
+                loaded && {
+                  fontFamily: "PlusJakartaSans_500Medium",
+                },
               ]}
             >
               Latihan lebih terarah. Progres lebih terlihat.
@@ -70,7 +144,9 @@ export default function StartScreen() {
           <Text
             style={[
               styles.tagline,
-              loaded && { fontFamily: "PlusJakartaSans_500Medium" },
+              loaded && {
+                fontFamily: "PlusJakartaSans_500Medium",
+              },
             ]}
           >
             Elevate Your Strength.
