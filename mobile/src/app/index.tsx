@@ -82,7 +82,7 @@ export default function StartScreen() {
       }
 
       if (active) {
-        setShowWelcome(true);
+        router.replace("/welcome");
       }
     }
 
