@@ -1,0 +1,318 @@
+[
+  {
+    "id": "push-up",
+    "name": "Push-up",
+    "muscle": "Dada",
+    "equipment": "Tanpa alat",
+    "steps": [
+      "Posisikan tangan sedikit lebih lebar dari bahu.",
+      "Jaga badan tetap segaris saat menurunkan dada.",
+      "Dorong lantai untuk kembali ke posisi awal."
+    ],
+    "secondary": "Trisep",
+    "level": "Pemula",
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "dumbbell-bench-press",
+    "name": "Dumbbell Bench Press",
+    "muscle": "Dada",
+    "equipment": "Dumbbell dan bangku",
+    "steps": [
+      "Berbaring di bangku dengan telapak kaki menapak.",
+      "Turunkan dumbbell ke sisi dada secara terkontrol.",
+      "Dorong kedua dumbbell ke atas dan kembali ke posisi awal."
+    ],
+    "secondary": "Trisep",
+    "level": "Menengah",
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "one-arm-dumbbell-row",
+    "name": "One-arm Dumbbell Row",
+    "muscle": "Punggung",
+    "equipment": "Dumbbell dan bangku",
+    "steps": [
+      "Tumpukan satu tangan pada bangku dan pegang dumbbell dengan tangan lain.",
+      "Tarik siku ke arah pinggul tanpa memutar badan.",
+      "Turunkan dumbbell perlahan, lalu ulangi pada sisi lain."
+    ],
+    "secondary": "Bisep",
+    "level": "Menengah",
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "lat-pulldown",
+    "name": "Lat Pulldown",
+    "muscle": "Punggung",
+    "equipment": "Mesin kabel",
+    "steps": [
+      "Duduk dengan paha tertahan bantalan, lalu genggam batang.",
+      "Tarik batang ke arah dada atas sambil mengarahkan siku ke bawah.",
+      "Kembalikan batang perlahan tanpa mengayunkan badan."
+    ],
+    "secondary": "Bisep",
+    "level": "Pemula",
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "bodyweight-squat",
+    "name": "Bodyweight Squat",
+    "muscle": "Paha depan",
+    "equipment": "Tanpa alat",
+    "steps": [
+      "Berdiri dengan kaki kira-kira selebar bahu.",
+      "Tekuk pinggul dan lutut sambil menjaga telapak kaki tetap menapak.",
+      "Dorong lantai dengan kedua kaki untuk kembali berdiri."
+    ],
+    "secondary": "Bokong",
+    "level": "Pemula",
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "glute-bridge",
+    "name": "Glute Bridge",
+    "muscle": "Bokong",
+    "equipment": "Tanpa alat",
+    "steps": [
+      "Telentang dengan lutut tertekuk dan telapak kaki menapak.",
+      "Angkat pinggul hingga bahu, pinggul, dan lutut membentuk garis.",
+      "Turunkan pinggul secara terkontrol."
+    ],
+    "secondary": "Paha belakang",
+    "level": "Pemula",
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "dumbbell-shoulder-press",
+    "name": "Dumbbell Shoulder Press",
+    "muscle": "Bahu",
+    "equipment": "Dumbbell",
+    "steps": [
+      "Mulai dengan dumbbell di sisi bahu dan kaki menapak.",
+      "Dorong dumbbell ke atas sambil menjaga badan tetap stabil.",
+      "Turunkan kembali ke posisi awal secara terkontrol."
+    ],
+    "secondary": "Trisep",
+    "level": "Menengah",
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "dead-bug",
+    "name": "Dead Bug",
+    "muscle": "Otot inti",
+    "equipment": "Tanpa alat",
+    "steps": [
+      "Telentang dengan lengan mengarah ke atas dan lutut ditekuk.",
+      "Turunkan satu lengan dan kaki yang berlawanan secara perlahan.",
+      "Kembali ke posisi awal sambil menjaga punggung bawah stabil, lalu ganti sisi."
+    ],
+    "secondary": "Pinggul",
+    "level": "Pemula",
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "bench-press",
+    "name": "Bench Press",
+    "muscle": "Dada",
+    "equipment": "Barbel dan bangku",
+    "secondary": "Trisep",
+    "level": "Menengah",
+    "steps": [
+      "Berbaring dengan kaki menapak. Gunakan pengaman atau pendamping.",
+      "Turunkan barbel ke dada secara terkendali, lalu dorong kembali."
+    ],
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "squat",
+    "name": "Squat",
+    "muscle": "Paha depan",
+    "equipment": "Barbel",
+    "secondary": "Bokong",
+    "level": "Menengah",
+    "steps": [
+      "Letakkan barbel di punggung atas dengan pengaman terpasang.",
+      "Tekuk pinggul dan lutut, lalu berdiri dengan telapak kaki menapak."
+    ],
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "deadlift",
+    "name": "Deadlift",
+    "muscle": "Paha belakang",
+    "equipment": "Barbel",
+    "secondary": "Punggung",
+    "level": "Mahir",
+    "steps": [
+      "Posisikan barbel dekat tulang kering dan genggam di luar lutut.",
+      "Dorong lantai sambil mengangkat pinggul dan dada bersama. Turunkan dengan menekuk pinggul."
+    ],
+    "sets": 3,
+    "reps": 5
+  },
+  {
+    "id": "romanian-deadlift",
+    "name": "Romanian Deadlift",
+    "muscle": "Paha belakang",
+    "equipment": "Dumbbell",
+    "secondary": "Bokong",
+    "level": "Menengah",
+    "steps": [
+      "Pegang dumbbell dekat paha, lutut sedikit ditekuk.",
+      "Dorong pinggul ke belakang, lalu kembali berdiri tanpa mengayun."
+    ],
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "curl",
+    "name": "Dumbbell Curl",
+    "muscle": "Bisep",
+    "equipment": "Dumbbell",
+    "secondary": "Lengan bawah",
+    "level": "Pemula",
+    "steps": [
+      "Pegang dumbbell dengan telapak menghadap depan.",
+      "Tekuk siku tanpa mengayun bahu. Turunkan perlahan."
+    ],
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "hammer-curl",
+    "name": "Hammer Curl",
+    "muscle": "Bisep",
+    "equipment": "Dumbbell",
+    "secondary": "Lengan bawah",
+    "level": "Pemula",
+    "steps": [
+      "Pegang dumbbell dengan telapak saling berhadapan.",
+      "Jaga siku di sisi tubuh, angkat dan turunkan beban perlahan."
+    ],
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "wrist-curl",
+    "name": "Wrist Curl",
+    "muscle": "Lengan bawah",
+    "equipment": "Dumbbell",
+    "secondary": "Bisep",
+    "level": "Pemula",
+    "steps": [
+      "Topang lengan bawah di paha dengan telapak menghadap atas.",
+      "Tekuk pergelangan dalam rentang nyaman lalu turunkan perlahan."
+    ],
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "pushdown",
+    "name": "Triceps Pushdown",
+    "muscle": "Trisep",
+    "equipment": "Mesin kabel",
+    "secondary": "Lengan bawah",
+    "level": "Pemula",
+    "steps": [
+      "Rapatkan siku ke sisi badan dan genggam pegangan kabel.",
+      "Luruskan lengan ke bawah, lalu kembali dengan terkendali."
+    ],
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "close-push-up",
+    "name": "Close-grip Push-up",
+    "muscle": "Trisep",
+    "equipment": "Tanpa alat",
+    "secondary": "Dada",
+    "level": "Menengah",
+    "steps": [
+      "Mulai seperti push-up dengan tangan selebar bahu.",
+      "Jaga siku dekat badan saat menurunkan dada dan dorong kembali."
+    ],
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "calf-raise",
+    "name": "Standing Calf Raise",
+    "muscle": "Betis",
+    "equipment": "Tanpa alat",
+    "secondary": "Kaki",
+    "level": "Pemula",
+    "steps": [
+      "Berdiri tegak sambil berpegangan untuk keseimbangan.",
+      "Naikkan tumit perlahan, tahan sebentar lalu turunkan."
+    ],
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "lateral-raise",
+    "name": "Lateral Raise",
+    "muscle": "Bahu",
+    "equipment": "Dumbbell",
+    "secondary": "Punggung",
+    "level": "Pemula",
+    "steps": [
+      "Pegang dumbbell di samping dengan siku sedikit tertekuk.",
+      "Angkat ke samping setinggi bahu lalu turunkan perlahan."
+    ],
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "reverse-lunge",
+    "name": "Reverse Lunge",
+    "muscle": "Paha depan",
+    "equipment": "Tanpa alat",
+    "secondary": "Bokong",
+    "level": "Pemula",
+    "steps": [
+      "Langkahkan satu kaki ke belakang.",
+      "Tekuk kedua lutut lalu kembali berdiri dan ganti sisi."
+    ],
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "crunch",
+    "name": "Crunch",
+    "muscle": "Otot inti",
+    "equipment": "Tanpa alat",
+    "secondary": "Perut",
+    "level": "Pemula",
+    "steps": [
+      "Telentang dengan lutut ditekuk.",
+      "Angkat bahu sedikit tanpa menarik leher lalu turunkan."
+    ],
+    "sets": 3,
+    "reps": 10
+  },
+  {
+    "id": "seated-row",
+    "name": "Seated Cable Row",
+    "muscle": "Punggung",
+    "equipment": "Mesin kabel",
+    "secondary": "Bisep",
+    "level": "Menengah",
+    "steps": [
+      "Duduk tegak dan genggam pegangan kabel.",
+      "Tarik siku ke belakang lalu luruskan lengan secara terkendali."
+    ],
+    "sets": 3,
+    "reps": 10
+  }
+]

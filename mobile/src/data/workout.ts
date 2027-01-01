@@ -1,4 +1,4 @@
-import * as SQLite from 'expo-sqlite';
+import * as SQLite from "expo-sqlite";
 
 export type WorkoutSession = {
   id: string;
@@ -20,10 +20,23 @@ export type WorkoutSet = {
   completed: number;
 };
 
-const databasePromise = SQLite.openDatabaseAsync('vigora.db');
-async function db() {
+const databasePromise = SQLite.openDatabaseAsync("vigora.db");
+let initialized: Promise<SQLite.SQLiteDatabase> | undefined;
+export function workoutDb() {
+  if (!initialized)
+    initialized = initialize().catch((error) => {
+      initialized = undefined;
+      throw error;
+    });
+  return initialized;
+}
+async function initialize() {
   const database = await databasePromise;
   await database.execAsync(`
+    CREATE TABLE IF NOT EXISTS workout_drafts(owner_id TEXT PRIMARY KEY, payload TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS workout_synced(owner_id TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(owner_id,id));
+    CREATE TABLE IF NOT EXISTS training_plans(owner_id TEXT NOT NULL, id TEXT NOT NULL, payload TEXT NOT NULL, dirty INTEGER NOT NULL, PRIMARY KEY(owner_id,id));
+    CREATE TABLE IF NOT EXISTS workout_remote(owner_id TEXT PRIMARY KEY, payload TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS workout_sessions (
       id TEXT PRIMARY KEY NOT NULL, owner_id TEXT NOT NULL, title TEXT NOT NULL,
       started_at TEXT NOT NULL, finished_at TEXT, duration_seconds INTEGER NOT NULL DEFAULT 0,
@@ -39,59 +52,13 @@ async function db() {
     );
     CREATE INDEX IF NOT EXISTS workout_sets_session_idx ON workout_sets(session_id);
   `);
-  await database.execAsync('PRAGMA foreign_keys = ON;');
+  await database.execAsync("PRAGMA foreign_keys = ON;");
   return database;
 }
-const id = () => `workout-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
-
-export async function startWorkoutSession(ownerId: string, title: string, exercises: string[]) {
-  if (!ownerId.trim() || !title.trim() || exercises.length === 0) throw new Error('Invalid workout session');
-  const database = await db();
-  const sessionId = id();
-  await database.withTransactionAsync(async () => {
-    await database.runAsync(
-      'INSERT INTO workout_sessions (id, owner_id, title, started_at) VALUES (?, ?, ?, ?)',
-      sessionId, ownerId, title.trim(), new Date().toISOString(),
-    );
-    for (const exercise of exercises) {
-      for (let set = 1; set <= 3; set++) {
-        await database.runAsync(
-          'INSERT INTO workout_sets (id, session_id, exercise_name, set_number) VALUES (?, ?, ?, ?)',
-          id(), sessionId, exercise, set,
-        );
-      }
-    }
-  });
-  return sessionId;
-}
-export async function getWorkoutSets(sessionId: string) {
-  const database = await db();
-  return database.getAllAsync<WorkoutSet>(
-    'SELECT id, session_id, exercise_name, set_number, reps, weight_kg, completed FROM workout_sets WHERE session_id = ? ORDER BY rowid',
-    sessionId,
-  );
-}
-export async function updateWorkoutSet(setId: string, reps: number, weightKg: number, completed: boolean) {
-  if (!Number.isInteger(reps) || reps < 0 || !Number.isFinite(weightKg) || weightKg < 0) throw new Error('Invalid set');
-  const database = await db();
-  await database.runAsync('UPDATE workout_sets SET reps = ?, weight_kg = ?, completed = ? WHERE id = ?', reps, weightKg, completed ? 1 : 0, setId);
-}
-export async function finishWorkoutSession(sessionId: string, notes: string) {
-  const database = await db();
-  const session = await database.getFirstAsync<{started_at:string}>('SELECT started_at FROM workout_sessions WHERE id = ?', sessionId);
-  if (!session) throw new Error('Session not found');
-  const finishedAt = new Date();
-  const duration = Math.max(0, Math.floor((finishedAt.getTime() - new Date(session.started_at).getTime()) / 1000));
-  await database.runAsync(
-    'UPDATE workout_sessions SET finished_at = ?, duration_seconds = ?, notes = ? WHERE id = ? AND finished_at IS NULL',
-    finishedAt.toISOString(), duration, notes.trim(), sessionId,
-  );
-  return duration;
-}
 export async function getWorkoutHistory(ownerId: string) {
-  const database = await db();
+  const database = await workoutDb();
   return database.getAllAsync<WorkoutSession>(
-    'SELECT id, owner_id, title, started_at, finished_at, duration_seconds, notes FROM workout_sessions WHERE owner_id = ? ORDER BY started_at DESC',
+    "SELECT id, owner_id, title, started_at, finished_at, duration_seconds, notes FROM workout_sessions WHERE owner_id = ? ORDER BY started_at DESC",
     ownerId,
   );
 }

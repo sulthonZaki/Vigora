@@ -33,6 +33,16 @@ const modules = new Map([
           databases.set(file, new DatabaseSync(":memory:"));
         const db = databases.get(file);
         return {
+          async withExclusiveTransactionAsync(callback) {
+            db.exec("BEGIN IMMEDIATE");
+            try {
+              await callback(this);
+              db.exec("COMMIT");
+            } catch (error) {
+              db.exec("ROLLBACK");
+              throw error;
+            }
+          },
           execAsync: async (sql) => db.exec(sql),
           runAsync: async (sql, ...args) => db.prepare(sql).run(...args),
           getFirstAsync: async (sql, ...args) => db.prepare(sql).get(...args),
@@ -149,6 +159,103 @@ async function test() {
   } finally {
     api.interceptors.request.eject(fail);
   }
+  const training = source("services/training");
+  db.prepare(
+    "INSERT INTO workout_sessions (id,owner_id,title,started_at) VALUES (?,?,?,?)",
+  ).run("old-draft", owner, "Phase 3", new Date().toISOString());
+  db.prepare(
+    "INSERT INTO workout_sets (id,session_id,exercise_name,set_number,reps,weight_kg,completed) VALUES (?,?,?,?,?,?,?)",
+  ).run("old-set", "old-draft", "Push-up", 1, 10, 0, 1);
+  const restored = await training.resume(owner);
+  assert.equal(restored.sets[0].reps, 10);
+  await training.discard(owner, restored);
+  assert.equal(await training.resume(owner), null);
+  assert.equal(
+    db
+      .prepare("SELECT count(*) AS count FROM workout_sets WHERE id='old-set'")
+      .get().count,
+    0,
+  );
+  const plan = {
+    id: training.uid(),
+    title: "Test day",
+    exercises: ["bench-press", "curl"],
+  };
+  const draft = {
+    id: training.uid(),
+    title: plan.title,
+    started_at: new Date(Date.now() - 60000).toISOString(),
+    finished_at: null,
+    notes: "A",
+    duration_seconds: 0,
+    restLength: 60,
+    restUntil: Date.now() + 30000,
+    sets: [
+      { exercise_name: "Bench Press", reps: 8, weight_kg: 20.5, completed: 1 },
+      { exercise_name: "Bench Press", reps: 12, weight_kg: 30, completed: 0 },
+      { exercise_name: "Dumbbell Curl", reps: 10, weight_kg: 5, completed: 1 },
+    ],
+  };
+  const offline = api.interceptors.request.use(() => {
+    throw new Error("offline");
+  });
+  try {
+    await training.savePlan(owner, plan);
+    await Promise.all([
+      training.persist(owner, draft),
+      training.persist(owner, { ...draft, notes: "last change" }),
+    ]);
+    const resumed = await training.resume(owner);
+    assert.equal(resumed.notes, "last change");
+    assert.equal(resumed.restUntil, draft.restUntil);
+    assert.deepEqual(training.totals(resumed.sets), {
+      exercises: 2,
+      count: 2,
+      reps: 18,
+      volume: 214,
+    });
+    await training.finish(owner, resumed);
+    assert.equal(await training.resume(owner), null);
+    await assert.rejects(training.finish(owner, resumed));
+    await assert.rejects(training.syncTraining(owner));
+    assert.equal((await training.readTraining(owner)).plans.length, 1);
+  } finally {
+    api.interceptors.request.eject(offline);
+  }
+  await training.syncTraining(owner);
+  await training.syncTraining(owner);
+  const logs = (await api.get("workouts")).data.data;
+  assert.equal(logs.length, 1);
+  assert.equal(logs[0].volume_kg, 214);
+  assert.equal(logs[0].notes, "last change");
+  assert.equal(training.records(logs[0], []).length, 2);
+  assert.equal(
+    training.records(
+      {
+        ...logs[0],
+        finished_at: "2099-01-01",
+        sets: logs[0].sets.map((item) => ({ ...item })),
+      },
+      logs,
+    ).length,
+    0,
+  );
+  assert.equal(
+    (await training.readTraining(owner)).history.filter(
+      (item) => item.id === draft.id,
+    ).length,
+    1,
+  );
+  await training.savePlan(owner, { ...plan, title: "Updated" });
+  await training.syncTraining(owner);
+  assert.equal((await api.get("workout-plans")).data.data[0].title, "Updated");
+  await training.savePlan(owner, plan, true);
+  await training.syncTraining(owner);
+  assert.equal((await api.get("workout-plans")).data.data.length, 0);
+  assert.equal((await api.get("exercises")).data.data.length, 22);
+  console.log(
+    "PASS draft resume, offline finish, volume, records, upload retries, plans and catalog",
+  );
   assert.equal(await auth.logout(), true);
   assert.equal(storage.size, 0);
   await auth.authenticate("register", {
@@ -157,6 +264,11 @@ async function test() {
   });
   assert.equal(await journal.getWaterAmount(day), 0);
   assert.equal((await journal.getNutritionEntries(day)).length, 0);
+  assert.equal(
+    (await training.readTraining(session.currentAccount().id)).history.length,
+    0,
+  );
+  await assert.rejects(training.syncTraining(owner));
   await assert.rejects(profile.saveGoal(owner, "strength"));
   await auth.logout();
   databases.get("vigora.db").exec("DELETE FROM profiles");
