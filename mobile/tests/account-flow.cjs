@@ -159,6 +159,76 @@ async function test() {
   } finally {
     api.interceptors.request.eject(fail);
   }
+  const planner = source("services/planner");
+  assert.equal(planner.notificationDay(7), 1);
+  assert.equal(planner.notificationDay(1), 2);
+  db.exec(
+    "CREATE TABLE weekly_workout_plans(owner_id TEXT,weekday TEXT,title TEXT,exercise_ids TEXT)",
+  );
+  db.prepare("INSERT INTO weekly_workout_plans VALUES (?,?,?,?)").run(
+    owner,
+    "Senin",
+    "Push",
+    JSON.stringify(["push-up"]),
+  );
+  assert.equal((await planner.readWeek(owner))[0].title, "Push");
+  await planner.syncWeek(owner);
+  const scheduled = {
+    weekday: 7,
+    title: "Upper",
+    exercises: ["curl"],
+    reminder: "17:30",
+  };
+  const disconnected = api.interceptors.request.use(() => {
+    throw new Error("offline");
+  });
+  try {
+    await planner.saveDay(owner, scheduled);
+    await assert.rejects(planner.syncWeek(owner));
+    assert.equal((await planner.readWeek(owner))[1].reminder, "17:30");
+  } finally {
+    api.interceptors.request.eject(disconnected);
+  }
+  await planner.syncWeek(owner);
+  await planner.syncWeek(owner);
+  assert.equal((await api.get("workout-schedules")).data.data.length, 2);
+  let permitted = false;
+  const scheduledAlerts = new Map();
+  modules.set("react-native", { Platform: { OS: "android" } });
+  modules.set("expo-notifications", {
+    setNotificationHandler() {},
+    AndroidImportance: { DEFAULT: 3, NONE: 0 },
+    SchedulableTriggerInputTypes: { WEEKLY: "weekly" },
+    setNotificationChannelAsync: async () => {},
+    getNotificationChannelAsync: async () => ({ importance: 3 }),
+    getPermissionsAsync: async () => ({ granted: permitted }),
+    getAllScheduledNotificationsAsync: async () => [...scheduledAlerts.values()],
+    scheduleNotificationAsync: async (item) => {
+      assert.equal(scheduledAlerts.has(item.identifier),false);
+      scheduledAlerts.set(item.identifier,item);
+    },
+    cancelScheduledNotificationAsync: async (id) => scheduledAlerts.delete(id)
+  });
+  const reminders = source("services/reminders");
+  assert.equal(await reminders.reconcile(),false);
+  assert.equal(scheduledAlerts.size,0);
+  permitted=true;
+  await reminders.reconcile();
+  await reminders.reconcile();
+  assert.equal(scheduledAlerts.size,1);
+  const trigger=[...scheduledAlerts.values()][0].trigger;
+  assert.deepEqual([trigger.weekday,trigger.hour,trigger.minute],[1,17,30]);
+  await planner.saveDay(owner, planner.emptyDay(7));
+  await reminders.reconcile();
+  assert.equal(scheduledAlerts.size,0);
+  await planner.syncWeek(owner);
+  assert.equal((await planner.readWeek(owner))[1].reminder, null);
+  await planner.saveDay(owner, planner.emptyDay(1), true);
+  await planner.syncWeek(owner);
+  assert.equal((await planner.readWeek(owner)).length, 1);
+  console.log(
+    "PASS weekly import, offline retry, deduplication, rest and removal",
+  );
   const training = source("services/training");
   db.prepare(
     "INSERT INTO workout_sessions (id,owner_id,title,started_at) VALUES (?,?,?,?)",
