@@ -124,7 +124,7 @@ export function TrainingOverview({
 export function BestLifts({ owner }: { owner: string }) {
   const { values, failed } = useHistory(owner);
   const s = useDashboardStyles();
-  const best = new Map<string, Entry>();
+  const best = new Map<string, Entry & { date: string }>();
   for (const log of values?.history ?? [])
     for (const item of log.sets) {
       const prev = best.get(item.exercise_name);
@@ -134,7 +134,14 @@ export function BestLifts({ owner }: { owner: string }) {
           item.weight_kg > prev.weight_kg ||
           (item.weight_kg === prev.weight_kg && item.reps > prev.reps))
       )
-        best.set(item.exercise_name, item);
+        best.set(item.exercise_name, {
+          ...item,
+          date: new Date(log.finished_at!).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }),
+        });
     }
   return (
     <Card>
@@ -150,7 +157,10 @@ export function BestLifts({ owner }: { owner: string }) {
       )}
       {[...best.values()].map((item) => (
         <View key={item.exercise_name} style={s.section}>
-          <Text style={[s.rowTitle, { flex: 1 }]}>{item.exercise_name}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={s.rowTitle}>{item.exercise_name}</Text>
+            <Text style={s.secondary}>{item.date}</Text>
+          </View>
           <Text style={s.secondary}>
             {item.reps} × {number(item.weight_kg)} kg
           </Text>
