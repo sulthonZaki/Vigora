@@ -22,8 +22,13 @@
 - [ ] Verifikasi tampilan dan interaksi di HP. Lihat [panduan fase 3](DASHBOARD.md).
 - [ ] Rekomendasi AI mengikuti integrasi model pada fase 8.
 
+## Fase 4 · Sistem latihan
+- [x] Pustaka gerakan, program bawaan dan program kustom.
+- [x] Sesi aktif lokal, pemulihan draf, set, reps, beban, timer dan catatan.
+- [x] Ringkasan, volume, riwayat, rekor dan sinkronisasi detail lewat Laravel.
+- [ ] Verifikasi interaksi di HP. Lihat [panduan fase 4](WORKOUT.md).
+
 ## Berikutnya
-- [ ] 4. Riwayat, pemulihan sesi dan integrasi workout.
 - [ ] 5. Sinkronisasi planner dan pengingat.
 - [ ] 6. Grafik dan progres historis.
 - [ ] 7. Integrasi jurnal nutrisi dengan API.
