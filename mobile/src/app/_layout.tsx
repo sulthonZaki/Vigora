@@ -1,3 +1,5 @@
+import { AppState } from "react-native";
+import { refreshWeek } from "../stores/planner";
 import { useEffect } from "react";
 import { useTheme, restoreTheme } from "../theme/tokens";
 import { useSession } from "../stores/session";
@@ -12,7 +14,15 @@ import "../lib/google-signin";
 export default function RootLayout() {
   const colors = useColors();
 
-  const signedIn = useSession((state) => !!state.account);
+  const owner = useSession((state) => state.account?.id);
+  const signedIn = !!owner;
+  useEffect(() => {
+    void refreshWeek();
+    const listener = AppState.addEventListener("change", (state) => {
+      if (state === "active") void refreshWeek();
+    });
+    return () => listener.remove();
+  }, [owner]);
   const { mode, ready } = useTheme();
   useEffect(() => {
     void restoreTheme();

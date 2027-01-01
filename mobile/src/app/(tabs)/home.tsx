@@ -1,3 +1,4 @@
+import { Today } from "../../features/workout/planner";
 import { useCallback, useState } from "react";
 import {
   AppState,
@@ -475,6 +476,7 @@ export default function HomeScreen() {
             />
           </Card>
         )}
+        {owner && <Today owner={owner} date={day} />}
         {info ? (
           <Weekly data={info} />
         ) : !query.isError &&
@@ -523,7 +525,12 @@ export default function HomeScreen() {
               <Section
                 title="Latihan terakhir"
                 action="Riwayat"
-                onPress={() => router.push({pathname:"/workout-session",params:{view:"history"}})}
+                onPress={() =>
+                  router.push({
+                    pathname: "/workout-session",
+                    params: { view: "history" },
+                  })
+                }
               />
               {info.recent ? (
                 <Row
@@ -534,7 +541,12 @@ export default function HomeScreen() {
                     " · " +
                     duration(info.recent.seconds)
                   }
-                  onPress={() => router.push({pathname:"/workout-session",params:{view:"history"}})}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/workout-session",
+                      params: { view: "history" },
+                    })
+                  }
                 />
               ) : (
                 <Text style={s.secondary}>
