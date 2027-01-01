@@ -15,8 +15,14 @@
 - [ ] Uji pada HP dengan OAuth asli dan pengiriman email melalui SMTP.
 - [ ] Pemulihan manual jurnal lama yang tidak memiliki identitas pemilik.
 
+## Fase 3 · Dashboard
+- [x] Ringkasan API per akun, latihan mingguan, streak, durasi, sesi terakhir, nutrisi dan berat badan.
+- [x] Target berat, sinkronisasi ringkasan, cache harian dan pintasan.
+- [x] Tema terang dan gelap pada layar aplikasi, tersimpan di perangkat.
+- [ ] Verifikasi tampilan dan interaksi di HP. Lihat [panduan fase 3](DASHBOARD.md).
+- [ ] Rekomendasi AI mengikuti integrasi model pada fase 8.
+
 ## Berikutnya
-- [ ] 3. Dashboard berbasis aktivitas dari API.
 - [ ] 4. Riwayat, pemulihan sesi dan integrasi workout.
 - [ ] 5. Sinkronisasi planner dan pengingat.
 - [ ] 6. Grafik dan progres historis.

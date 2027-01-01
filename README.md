@@ -1,5 +1,7 @@
 # Vigora · Elevate Your Strength
 
+Dari fase 2, ikuti [panduan dashboard dan tema](docs/DASHBOARD.md).
+
 Untuk memperbarui dari fase 1, ikuti [panduan akun dan onboarding](docs/AUTH.md).
 
 Aplikasi fitness dengan Expo, TypeScript dan Laravel 13. Lihat [status fase](docs/PHASES.md).
@@ -58,4 +60,4 @@ npx expo run:android
 
 Untuk sesi selanjutnya jalankan npx expo start --dev-client.
 Masuk, buka profil dari avatar Home, lalu pilih Cek koneksi server (hanya mode development).
-Pemeriksaan ini tidak mengirim data pribadi. Login Google dan email diverifikasi oleh Laravel. Profil terhubung ke server, sementara jurnal latihan, progres dan nutrisi masih lokal.
+Pemeriksaan ini tidak mengirim data pribadi. Login Google dan email diverifikasi oleh Laravel. Profil dan ringkasan dashboard terhubung ke server. Detail jurnal latihan, progres dan nutrisi tetap lokal.
