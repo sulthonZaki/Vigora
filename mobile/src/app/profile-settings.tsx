@@ -1,4 +1,5 @@
-import { ServerCheck } from '../features/system/ServerCheck';
+import { apiMessage } from "../services/api";
+import { ServerCheck } from "../features/system/ServerCheck";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -13,7 +14,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { GoogleSignin } from "@react-native-google-signin/google-signin";
+import { currentAccount } from "../stores/session";
+import { logout } from "../services/auth";
 
 import {
   Action,
@@ -76,7 +78,7 @@ export default function ProfileSettingsScreen() {
     setBusy(true);
 
     try {
-      if (GoogleSignin.getCurrentUser()?.user.id !== profile.owner_id) {
+      if (currentAccount()?.id !== profile.owner_id) {
         router.replace("/login");
         return;
       }
@@ -90,8 +92,8 @@ export default function ProfileSettingsScreen() {
 
       setDraft(null);
       retry();
-    } catch {
-      Alert.alert("Gagal menyimpan profil", "Silakan coba lagi.");
+    } catch (error) {
+      Alert.alert("Belum tersimpan", apiMessage(error));
     } finally {
       setBusy(false);
     }
@@ -102,7 +104,12 @@ export default function ProfileSettingsScreen() {
     setBusy(true);
 
     try {
-      await GoogleSignin.signOut();
+      const revoked = await logout();
+      if (!revoked)
+        Alert.alert(
+          "Keluar dari HP",
+          "Server tidak terjangkau. Sesi di server mungkin masih aktif.",
+        );
       router.replace("/login");
     } catch {
       Alert.alert("Tidak dapat keluar", "Silakan coba lagi.");
@@ -193,6 +200,16 @@ export default function ProfileSettingsScreen() {
                 title={profile.name}
                 detail={`${number(profile.height_cm)} cm · ${number(profile.weight_kg)} kg`}
               />
+              <Row
+                icon="profile"
+                title="Pengalaman latihan"
+                detail={
+                  label(profile.experience) +
+                  " · " +
+                  number(profile.age) +
+                  " tahun"
+                }
+              />
               <View style={s.divider} />
               <Row
                 icon="target"
@@ -220,6 +237,14 @@ export default function ProfileSettingsScreen() {
               }}
             />
 
+            {currentAccount()?.id.startsWith("email-") && (
+              <Action
+                secondary
+                icon="profile"
+                text="Ubah kata sandi"
+                onPress={() => router.push("/login?mode=change")}
+              />
+            )}
             {__DEV__ && <ServerCheck />}
             <Action
               secondary

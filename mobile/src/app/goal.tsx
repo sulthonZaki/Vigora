@@ -1,7 +1,9 @@
+import { apiMessage } from "../services/api";
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
-import { GoogleSignin } from "@react-native-google-signin/google-signin";
+import { currentAccount } from "../stores/session";
 import {
+  ScrollView,
   ActivityIndicator,
   Alert,
   Pressable,
@@ -29,6 +31,16 @@ const goals = [
     title: "Menjaga kebugaran",
     description: "Bangun kebiasaan aktif yang konsisten.",
   },
+  {
+    id: "maintain_weight",
+    title: "Menjaga berat badan",
+    description: "Pertahankan berat badan yang sesuai dengan targetmu.",
+  },
+  {
+    id: "strength",
+    title: "Meningkatkan kekuatan",
+    description: "Pantau peningkatan beban dan repetisi latihan.",
+  },
 ] as const;
 
 export default function GoalScreen() {
@@ -40,14 +52,14 @@ export default function GoalScreen() {
   useEffect(() => {
     async function loadGoal() {
       try {
-        const googleUser = GoogleSignin.getCurrentUser();
+        const account = currentAccount();
 
-        if (!googleUser) {
-          router.replace("/home");
+        if (!account) {
+          router.replace("/login");
           return;
         }
 
-        const profile = await getProfile(googleUser.user.id);
+        const profile = await getProfile(account.id);
 
         if (!profile) {
           router.replace("/profile-setup");
@@ -68,9 +80,9 @@ export default function GoalScreen() {
   async function handleSave() {
     if (!selectedGoal || saving) return;
 
-    const googleUser = GoogleSignin.getCurrentUser();
+    const account = currentAccount();
 
-    if (!googleUser) {
+    if (!account) {
       router.replace("/login");
       return;
     }
@@ -78,10 +90,10 @@ export default function GoalScreen() {
     setSaving(true);
 
     try {
-      await saveGoal(googleUser.user.id, selectedGoal);
+      await saveGoal(account.id, selectedGoal);
       router.replace("/workout-preferences");
-    } catch {
-      Alert.alert("Gagal menyimpan target", "Coba lagi.");
+    } catch (error) {
+      Alert.alert("Belum tersimpan", apiMessage(error));
     } finally {
       setSaving(false);
     }
@@ -97,44 +109,46 @@ export default function GoalScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <Text style={styles.step}>PROFIL AWAL · 2 DARI 4</Text>
-      <Text style={styles.title}>Apa target utamamu?</Text>
-      <Text style={styles.description}>
-        Pilih satu target. Kamu bisa mengubahnya nanti.
-      </Text>
-
-      {goals.map((goal) => {
-        const selected = selectedGoal === goal.id;
-
-        return (
-          <Pressable
-            key={goal.id}
-            style={[styles.card, selected && styles.selectedCard]}
-            onPress={() => setSelectedGoal(goal.id)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected }}
-          >
-            <Text style={styles.cardTitle}>{goal.title}</Text>
-            <Text style={styles.cardDescription}>{goal.description}</Text>
-          </Pressable>
-        );
-      })}
-
-      <View style={styles.spacer} />
-
-      <Pressable
-        style={[
-          styles.button,
-          (!selectedGoal || saving) && styles.disabledButton,
-        ]}
-        onPress={handleSave}
-        disabled={!selectedGoal || saving}
-        accessibilityRole="button"
-      >
-        <Text style={styles.buttonText}>
-          {saving ? "Menyimpan..." : "Simpan target"}
+      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+        <Text style={styles.step}>PROFIL AWAL · 2 DARI 4</Text>
+        <Text style={styles.title}>Apa target utamamu?</Text>
+        <Text style={styles.description}>
+          Pilih satu target. Kamu bisa mengubahnya nanti.
         </Text>
-      </Pressable>
+
+        {goals.map((goal) => {
+          const selected = selectedGoal === goal.id;
+
+          return (
+            <Pressable
+              key={goal.id}
+              style={[styles.card, selected && styles.selectedCard]}
+              onPress={() => setSelectedGoal(goal.id)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+            >
+              <Text style={styles.cardTitle}>{goal.title}</Text>
+              <Text style={styles.cardDescription}>{goal.description}</Text>
+            </Pressable>
+          );
+        })}
+
+        <View style={styles.spacer} />
+
+        <Pressable
+          style={[
+            styles.button,
+            (!selectedGoal || saving) && styles.disabledButton,
+          ]}
+          onPress={handleSave}
+          disabled={!selectedGoal || saving}
+          accessibilityRole="button"
+        >
+          <Text style={styles.buttonText}>
+            {saving ? "Menyimpan..." : "Simpan target"}
+          </Text>
+        </Pressable>
+      </ScrollView>
     </SafeAreaView>
   );
 }

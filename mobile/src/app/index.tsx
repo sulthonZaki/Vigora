@@ -1,40 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "expo-router";
 import { Image } from "expo-image";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   useFonts,
   PlusJakartaSans_500Medium,
   PlusJakartaSans_800ExtraBold,
 } from "@expo-google-fonts/plus-jakarta-sans";
-import {
-  GoogleSignin,
-  isSuccessResponse,
-} from "@react-native-google-signin/google-signin";
-
-import { getProfile, type Profile } from "../data/profile";
+import { restoreSession } from "../services/auth";
 import { colors } from "../theme/tokens";
-
-type AppRoute =
-  | "/profile-setup"
-  | "/goal"
-  | "/workout-preferences"
-  | "/nutrition-target"
-  | "/home";
-
-function getNextRoute(profile: Profile | null): AppRoute {
-  if (!profile) return "/profile-setup";
-  if (!profile.goal) return "/goal";
-  if (!profile.workout_program) return "/workout-preferences";
-  if (profile.calorie_target === null) return "/nutrition-target";
-
-  return "/home";
-}
 
 export default function StartScreen() {
   const router = useRouter();
-  const [showWelcome, setShowWelcome] = useState(false);
 
   const [loaded, error] = useFonts({
     PlusJakartaSans_500Medium,
@@ -51,32 +29,9 @@ export default function StartScreen() {
 
         if (!active) return;
 
-        let ownerId = GoogleSignin.getCurrentUser()?.user.id ?? null;
-
-        // Pulihkan akun Google jika sebelumnya sudah login.
-        if (!ownerId && GoogleSignin.hasPreviousSignIn()) {
-          try {
-            const response = await GoogleSignin.signInSilently();
-
-            if (response.type === "success") {
-              ownerId = response.data.user.id;
-            }
-          } catch {
-            // Jika pemulihan gagal, tampilkan Welcome.
-            ownerId = null;
-          }
-        }
-
-        if (!active) return;
-
-        if (ownerId) {
-          const profile = await getProfile(ownerId);
-
-          if (!active) return;
-
-          router.replace(getNextRoute(profile));
-          return;
-        }
+        const route = await restoreSession();
+        if (active) router.replace(route);
+        return;
       } catch {
         // Jika pemeriksaan gagal, pengguna dapat login ulang.
       }
@@ -120,41 +75,19 @@ export default function StartScreen() {
           VIGORA
         </Text>
 
-        {showWelcome ? (
-          <>
-            <Text
-              style={[
-                styles.description,
-                loaded && {
-                  fontFamily: "PlusJakartaSans_500Medium",
-                },
-              ]}
-            >
-              Latihan lebih terarah. Progres lebih terlihat.
-            </Text>
-
-            <Pressable
-              style={styles.button}
-              onPress={() => router.push("/login")}
-            >
-              <Text style={styles.buttonText}>Mulai</Text>
-            </Pressable>
-          </>
-        ) : (
-          <Text
-            style={[
-              styles.tagline,
-              loaded && {
-                fontFamily: "PlusJakartaSans_500Medium",
-              },
-            ]}
-          >
-            Elevate Your Strength.
-          </Text>
-        )}
+        <Text
+          style={[
+            styles.tagline,
+            loaded && {
+              fontFamily: "PlusJakartaSans_500Medium",
+            },
+          ]}
+        >
+          Elevate Your Strength.
+        </Text>
       </View>
 
-      {!showWelcome && <View style={styles.accent} />}
+      <View style={styles.accent} />
     </SafeAreaView>
   );
 }

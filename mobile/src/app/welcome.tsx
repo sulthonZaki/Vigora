@@ -19,7 +19,7 @@ export default function WelcomeScreen() {
           <Text style={styles.point}>✓  Tetap bisa mencatat saat offline</Text>
         </View>
       </View>
-      <Pressable accessibilityRole="button" style={styles.button} onPress={() => router.push('/login')}>
+      <Pressable accessibilityRole="button" style={styles.button} onPress={() => router.replace('/login')}>
         <Text style={styles.buttonText}>Mulai sekarang</Text>
       </Pressable>
       <Text style={styles.note}>Perjalanan kebugaranmu dimulai dari satu langkah kecil.</Text>

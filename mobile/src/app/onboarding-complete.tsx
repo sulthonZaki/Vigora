@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
-import { GoogleSignin } from "@react-native-google-signin/google-signin";
+import { currentAccount } from '../stores/session';
 import {
   ActivityIndicator,
   Pressable,
@@ -13,7 +13,7 @@ import { getProfile, type Profile } from "../data/profile";
 import { colors } from "../theme/tokens";
 
 const goalLabels: Record<string, string> = {
-  build_muscle: "Membangun otot",
+  maintain_weight: 'Menjaga berat badan', strength: 'Meningkatkan kekuatan', build_muscle: "Membangun otot",
   lose_weight: "Menurunkan berat badan",
   stay_fit: "Menjaga kebugaran",
 };
@@ -33,14 +33,14 @@ export default function OnboardingCompleteScreen() {
   useEffect(() => {
     async function load() {
       try {
-        const googleUser = GoogleSignin.getCurrentUser();
+        const account = currentAccount();
 
-        if (!googleUser) {
+        if (!account) {
           router.replace("/login");
           return;
         }
 
-        const saved = await getProfile(googleUser.user.id);
+        const saved = await getProfile(account.id);
 
         if (!saved) {
           router.replace("/profile-setup");
@@ -90,7 +90,7 @@ export default function OnboardingCompleteScreen() {
 
         <Text style={styles.title}>Vigora siap untukmu!</Text>
         <Text style={styles.description}>
-          Profil dan target awalmu berhasil disimpan di HP ini.
+          Profil dan target awalmu sudah tersimpan di Vigora.
         </Text>
 
         <View style={styles.card}>

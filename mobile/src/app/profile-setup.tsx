@@ -1,6 +1,8 @@
+import { logout } from "../services/auth";
+import { apiMessage } from "../services/api";
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
-import { GoogleSignin } from "@react-native-google-signin/google-signin";
+import { currentAccount } from "../stores/session";
 import {
   ActivityIndicator,
   Alert,
@@ -19,6 +21,8 @@ export default function ProfileSetupScreen() {
   const router = useRouter();
   const [ownerId, setOwnerId] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [age, setAge] = useState("");
+  const [experience, setExperience] = useState("");
   const [height, setHeight] = useState("");
   const [weight, setWeight] = useState("");
   const [loading, setLoading] = useState(true);
@@ -28,25 +32,24 @@ export default function ProfileSetupScreen() {
   useEffect(() => {
     async function loadProfile() {
       try {
-        const googleUser = GoogleSignin.getCurrentUser();
+        const account = currentAccount();
 
-        if (!googleUser) {
-          Alert.alert(
-            "Akun belum tersedia",
-            "Masuk dengan Google terlebih dahulu.",
-          );
+        if (!account) {
+          Alert.alert("Akun belum tersedia", "Masuk terlebih dahulu.");
           router.replace("/login");
           return;
         }
 
-        const id = googleUser.user.id;
+        const id = account.id;
         setOwnerId(id);
-        setName(googleUser.user.name ?? "");
+        setName(account.name ?? "");
 
         const existingProfile = await getProfile(id);
 
         if (existingProfile) {
           setName(existingProfile.name);
+          setAge(existingProfile.age ? String(existingProfile.age) : "");
+          setExperience(existingProfile.experience ?? "");
           setHeight(String(existingProfile.height_cm));
           setWeight(String(existingProfile.weight_kg));
           setSavedProfile(existingProfile);
@@ -70,6 +73,13 @@ export default function ProfileSetupScreen() {
 
     if (
       !trimmedName ||
+      trimmedName.length > 100 ||
+      !experience ||
+      !Number.isInteger(Number(age)) ||
+      Number(age) < 1 ||
+      Number(age) > 120 ||
+      heightNumber > 300 ||
+      weightNumber > 1000 ||
       !Number.isFinite(heightNumber) ||
       !Number.isFinite(weightNumber) ||
       heightNumber <= 0 ||
@@ -77,7 +87,7 @@ export default function ProfileSetupScreen() {
     ) {
       Alert.alert(
         "Periksa isian",
-        "Isi nama, tinggi, dan berat badan dengan angka lebih dari nol.",
+        "Isi nama, usia 1–120 tahun, tinggi dan berat yang valid, lalu pilih pengalaman latihan.",
       );
       return;
     }
@@ -88,6 +98,8 @@ export default function ProfileSetupScreen() {
       await saveProfile({
         owner_id: ownerId,
         name: trimmedName,
+        age: Number(age),
+        experience,
         height_cm: heightNumber,
         weight_kg: weightNumber,
       });
@@ -99,11 +111,8 @@ export default function ProfileSetupScreen() {
       }
 
       router.replace("/goal");
-    } catch {
-      Alert.alert(
-        "Gagal menyimpan",
-        "Coba lagi. Data sebelumnya tetap tersedia.",
-      );
+    } catch (error) {
+      Alert.alert("Belum tersimpan", apiMessage(error));
     } finally {
       setSaving(false);
     }
@@ -131,6 +140,7 @@ export default function ProfileSetupScreen() {
 
         <Text style={styles.label}>Nama panggilan</Text>
         <TextInput
+          accessibilityLabel="Nama panggilan"
           style={styles.input}
           value={name}
           onChangeText={setName}
@@ -139,9 +149,20 @@ export default function ProfileSetupScreen() {
           autoCapitalize="words"
         />
 
+        <Text style={styles.label}>Usia (tahun)</Text>
+        <TextInput
+          accessibilityLabel="Usia dalam tahun"
+          value={age}
+          onChangeText={setAge}
+          keyboardType="number-pad"
+          maxLength={3}
+          style={styles.input}
+        />
+
         <Text style={styles.label}>Tinggi badan (cm)</Text>
         <TextInput
           style={styles.input}
+          accessibilityLabel="Tinggi badan dalam sentimeter"
           value={height}
           onChangeText={setHeight}
           placeholder="Contoh 170"
@@ -152,6 +173,7 @@ export default function ProfileSetupScreen() {
         <Text style={styles.label}>Berat badan (kg)</Text>
         <TextInput
           style={styles.input}
+          accessibilityLabel="Berat badan dalam kilogram"
           value={weight}
           onChangeText={setWeight}
           placeholder="Contoh 65,5"
@@ -159,6 +181,37 @@ export default function ProfileSetupScreen() {
           keyboardType="decimal-pad"
         />
 
+        <Text style={styles.label}>Pengalaman latihan</Text>
+        {(
+          [
+            ["beginner", "Pemula"],
+            ["intermediate", "Menengah"],
+            ["advanced", "Mahir"],
+          ] as const
+        ).map(([id, label]) => (
+          <Pressable
+            key={id}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: experience === id }}
+            onPress={() => setExperience(id)}
+            style={{
+              minHeight: 50,
+              justifyContent: "center",
+              borderBottomWidth: 1,
+              borderColor: colors.border,
+            }}
+          >
+            <Text
+              style={{
+                color: experience === id ? colors.tealText : colors.ink,
+                fontSize: 16,
+              }}
+            >
+              {experience === id ? "✓  " : ""}
+              {label}
+            </Text>
+          </Pressable>
+        ))}
         <Pressable
           style={[styles.button, saving && styles.buttonDisabled]}
           onPress={handleSave}
@@ -170,6 +223,23 @@ export default function ProfileSetupScreen() {
           </Text>
         </Pressable>
 
+        <Pressable
+          disabled={saving}
+          accessibilityRole="button"
+          style={{
+            minHeight: 48,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+          onPress={async () => {
+            await logout();
+            router.replace("/login");
+          }}
+        >
+          <Text style={{ color: colors.tealText, fontWeight: "600" }}>
+            Keluar dari akun
+          </Text>
+        </Pressable>
         {savedProfile && (
           <View style={styles.summary}>
             <Text style={styles.summaryTitle}>Profil tersimpan di HP</Text>

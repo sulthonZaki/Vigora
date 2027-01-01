@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { currentAccount } from '../stores/session';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { getProfile } from '../data/profile';
 import { colors } from '../theme/tokens';
@@ -10,7 +10,7 @@ import { VigoraIcon, type IconName } from './VigoraIcon';
 export type DashboardProfile = NonNullable<Awaited<ReturnType<typeof getProfile>>>;
 export const font = { regular: 'PlusJakartaSans_500Medium', bold: 'PlusJakartaSans_700Bold', heavy: 'PlusJakartaSans_800ExtraBold' };
 export const number = (value: number | null | undefined) => value == null ? '—' : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(value);
-export const labels: Record<string, string> = { build_muscle: 'Membangun otot', lose_weight: 'Mengelola berat badan', stay_fit: 'Menjaga kebugaran', ppl: 'Push Pull Legs', upper_lower: 'Upper / Lower', full_body: 'Full Body', custom: 'Program kustom', gym: 'Gym', home: 'Rumah', both: 'Gym & rumah' };
+export const labels: Record<string, string> = { beginner: 'Pemula', intermediate: 'Menengah', advanced: 'Mahir', maintain_weight: 'Menjaga berat badan', strength: 'Meningkatkan kekuatan', build_muscle: 'Membangun otot', lose_weight: 'Mengelola berat badan', stay_fit: 'Menjaga kebugaran', ppl: 'Push Pull Legs', upper_lower: 'Upper / Lower', full_body: 'Full Body', custom: 'Program kustom', gym: 'Gym', home: 'Rumah', both: 'Gym & rumah' };
 export function label(value: string | null | undefined) { return value ? labels[value] ?? value : 'Belum ditetapkan'; }
 
 export function useDashboardProfile() {
@@ -26,12 +26,12 @@ export function useDashboardProfile() {
     setError('');
     async function load() {
       try {
-        const user = GoogleSignin.getCurrentUser();
+        const user = currentAccount();
         if (!user) {
           if (active) router.replace('/login');
           return;
         }
-        const next = await getProfile(user.user.id);
+        const next = await getProfile(user.id);
         if (!active) return;
         if (!next) { router.replace('/profile-setup'); return; }
         if (!next.goal) { router.replace('/goal'); return; }

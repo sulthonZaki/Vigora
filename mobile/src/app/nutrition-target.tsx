@@ -1,6 +1,7 @@
+import { apiMessage } from '../services/api';
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
-import { GoogleSignin } from "@react-native-google-signin/google-signin";
+import { currentAccount } from '../stores/session';
 import {
   ActivityIndicator,
   Alert,
@@ -31,14 +32,14 @@ export default function NutritionTargetScreen() {
   useEffect(() => {
     async function load() {
       try {
-        const googleUser = GoogleSignin.getCurrentUser();
+        const account = currentAccount();
 
-        if (!googleUser) {
+        if (!account) {
           router.replace("/login");
           return;
         }
 
-        const profile = await getProfile(googleUser.user.id);
+        const profile = await getProfile(account.id);
 
         if (!profile) {
           router.replace("/profile-setup");
@@ -100,9 +101,9 @@ export default function NutritionTargetScreen() {
       return;
     }
 
-    const googleUser = GoogleSignin.getCurrentUser();
+    const account = currentAccount();
 
-    if (!googleUser) {
+    if (!account) {
       router.replace("/login");
       return;
     }
@@ -111,15 +112,15 @@ export default function NutritionTargetScreen() {
 
     try {
       await saveNutritionTarget(
-        googleUser.user.id,
+        account.id,
         values[0],
         values[1],
         values[2],
         values[3],
       );
       router.replace("/onboarding-complete");
-    } catch {
-      Alert.alert("Gagal menyimpan target", "Coba lagi.");
+    } catch (error) {
+      Alert.alert("Belum tersimpan",apiMessage(error));
     } finally {
       setSaving(false);
     }
