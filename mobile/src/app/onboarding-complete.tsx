@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getProfile, type Profile } from "../data/profile";
-import { colors } from "../theme/tokens";
+import { useColors, themedStyles } from "../theme/tokens";
 
 const goalLabels: Record<string, string> = {
   maintain_weight: 'Menjaga berat badan', strength: 'Meningkatkan kekuatan', build_muscle: "Membangun otot",
@@ -26,6 +26,9 @@ const programLabels: Record<string, string> = {
 };
 
 export default function OnboardingCompleteScreen() {
+  const colors=useColors();
+  const styles=useStyles();
+
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -122,7 +125,7 @@ export default function OnboardingCompleteScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(colors=>StyleSheet.create({
   loading: {
     flex: 1,
     justifyContent: "center",
@@ -195,4 +198,4 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "700",
   },
-});
+}));

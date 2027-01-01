@@ -109,6 +109,46 @@ async function test() {
     fat_g: 1,
     logged_on: day,
   });
+  const dashboard = source("services/dashboard");
+  const progress = source("data/progress");
+  const workouts = source("data/workout");
+  await workouts.getWorkoutHistory(owner);
+  const db = databases.get("vigora.db");
+  db.prepare(
+    "INSERT INTO workout_sessions (id,owner_id,title,started_at,finished_at,duration_seconds) VALUES (?,?,?,?,?,?)",
+  ).run(
+    "test-session",
+    owner,
+    "Full Body",
+    "2027-01-01T08:30:00.000Z",
+    "2027-01-01T09:00:00.000Z",
+    1800,
+  );
+  await progress.addWeightEntry(owner, 69.5, day);
+  await dashboard.setWeightTarget(owner, 72);
+  const food = (await journal.getNutritionEntries(day))[0];
+  await journal.updateNutritionServings(food.id, 1.5);
+  for (let i = 0; i < 2; i++) {
+    const result = await dashboard.refreshDashboard(owner, day);
+    assert.equal(result.cached, false);
+    assert.equal(result.data.weekly_seconds, 1800);
+    assert.equal(result.data.sessions, 1);
+    assert.equal(result.data.active_days, 1);
+    assert.equal(result.data.nutrition.calories, 150);
+    assert.equal(result.data.nutrition.water_ml, 250);
+    assert.equal(result.data.weight_kg, 69.5);
+    assert.equal(result.data.target_weight_kg, 72);
+  }
+  const api = source("services/api").default;
+  const fail = api.interceptors.request.use(() => {
+    throw new Error("offline");
+  });
+  try {
+    assert.equal((await dashboard.refreshDashboard(owner, day)).cached, true);
+    await assert.rejects(dashboard.refreshDashboard(owner, "2027-01-02"));
+  } finally {
+    api.interceptors.request.eject(fail);
+  }
   assert.equal(await auth.logout(), true);
   assert.equal(storage.size, 0);
   await auth.authenticate("register", {
@@ -125,6 +165,17 @@ async function test() {
   assert.equal((await journal.getNutritionEntries(day)).length, 1);
   assert.equal(await journal.getWaterAmount(day), 250);
   await auth.logout();
+  const theme = source("theme/tokens");
+  await theme.setTheme("light");
+  theme.useTheme.setState({ mode: "dark" });
+  await theme.restoreTheme();
+  assert.equal(theme.useTheme.getState().mode, "light");
+  await theme.setTheme("dark");
+  await theme.restoreTheme();
+  assert.equal(theme.useTheme.getState().mode, "dark");
+  console.log(
+    "PASS dashboard, portions, repeated sync, offline snapshot, theme persistence",
+  );
   console.log(
     "PASS registration, onboarding, restore, account isolation, remote profile recovery, logout",
   );

@@ -22,10 +22,10 @@ import {
   number,
   ProfilePage,
   Section,
-  s,
+  useDashboardStyles,
 } from "../../components/Dashboard";
 import { VigoraIcon } from "../../components/VigoraIcon";
-import { colors } from "../../theme/tokens";
+import { useColors, themedStyles } from "../../theme/tokens";
 
 type Exercise = {
   id: string;
@@ -196,6 +196,9 @@ function Filter({
   selected: string;
   onChange: (option: string) => void;
 }) {
+  const styles=useStyles();
+  const s=useDashboardStyles();
+
   return (
     <View style={styles.filter}>
       <Text style={s.rowTitle}>{title}</Text>
@@ -228,6 +231,10 @@ function Filter({
 }
 
 function WeeklyPlanner({ ownerId }: { ownerId: string }) {
+  const colors=useColors();
+  const styles=useStyles();
+  const s=useDashboardStyles();
+
   const [day, setDay] = useState("Senin");
   const [week, setWeek] = useState<WorkoutDay[] | null>(null);
   const [draft, setDraft] = useState<WorkoutDay | null>(null);
@@ -458,6 +465,10 @@ function WeeklyPlanner({ ownerId }: { ownerId: string }) {
 }
 
 export default function WorkoutScreen() {
+  const colors=useColors();
+  const styles=useStyles();
+  const s=useDashboardStyles();
+
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [muscle, setMuscle] = useState("Semua");
@@ -592,7 +603,7 @@ export default function WorkoutScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(colors=>StyleSheet.create({
   search: {
     minHeight: 48,
     borderWidth: 1,
@@ -633,4 +644,4 @@ const styles = StyleSheet.create({
   steps: {
     gap: 8,
   },
-});
+}));

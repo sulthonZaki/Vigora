@@ -2,13 +2,16 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { addNutritionEntry, addWaterAmount, deleteNutritionEntry, getNutritionEntries, getWaterAmount, updateNutritionServings, type NutritionEntry } from '../../data/nutrition';
-import { colors } from '../../theme/tokens';
+import { useColors, themedStyles } from '../../theme/tokens';
 
 const dayKey = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const num = (v: string) => Number(v.trim().replace(',', '.'));
 const fmt = (v: number) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(v);
 
 export default function NutritionScreen() {
+  const colors=useColors();
+  const s=useStyles();
+
   const [rows, setRows] = useState<NutritionEntry[]>([]);
   const [water, setWater] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -103,18 +106,25 @@ export default function NutritionScreen() {
     <Text style={s.footer}>Jurnal tersimpan secara lokal di perangkat. Katalog makanan, barcode, dan sinkronisasi cloud belum diaktifkan.</Text>
   </ScrollView>;
 }
-function Macro({label, value}: {label: string; value: number}) { return <View style={s.macro}><Text style={s.macroLabel}>{label}</Text><Text style={s.macroValue}>{fmt(value)} g</Text></View>; }
+function Macro({label, value}: {label: string; value: number}) {
+  const s=useStyles();
+ return <View style={s.macro}><Text style={s.macroLabel}>{label}</Text><Text style={s.macroValue}>{fmt(value)} g</Text></View>; }
 function Field({label, value, set, placeholder, numeric = false}: {label: string; value: string; set: (v: string) => void; placeholder: string; numeric?: boolean}) {
-  return <View style={s.field}><Text style={s.label}>{label}</Text><TextInput value={value} onChangeText={set} placeholder={placeholder} placeholderTextColor="#91A0AF" keyboardType={numeric ? 'decimal-pad' : 'default'} style={s.input}/></View>;
-}
-function WaterButton({label, onPress}: {label: string; onPress: () => void}) { return <Pressable style={s.waterButton} onPress={onPress}><Text style={s.waterButtonText}>{label}</Text></Pressable>; }
+  const colors=useColors();
+  const s=useStyles();
 
-const s = StyleSheet.create({
+  return <View style={s.field}><Text style={s.label}>{label}</Text><TextInput value={value} onChangeText={set} placeholder={placeholder} placeholderTextColor={colors.textSecondary} keyboardType={numeric ? 'decimal-pad' : 'default'} style={s.input}/></View>;
+}
+function WaterButton({label, onPress}: {label: string; onPress: () => void}) {
+  const s=useStyles();
+ return <Pressable style={s.waterButton} onPress={onPress}><Text style={s.waterButtonText}>{label}</Text></Pressable>; }
+
+const useStyles = themedStyles(colors=>StyleSheet.create({
   page:{flex:1,backgroundColor:colors.canvas}, content:{padding:20,paddingBottom:36,gap:14}, center:{flex:1,alignItems:'center',justifyContent:'center',backgroundColor:colors.canvas},
   title:{fontSize:27,fontWeight:'800',color:colors.ink}, sub:{fontSize:13,color:colors.textSecondary,marginTop:-9},
-  summary:{padding:18,borderRadius:12,backgroundColor:colors.background,gap:12},eyebrow:{fontSize:10,fontWeight:'800',letterSpacing:1,color:'#A8D9D8'},calorie:{fontSize:34,fontWeight:'800',color:'#FFFFFF'},unit:{fontSize:13,color:colors.textSecondary,fontWeight:'500'},
-  macros:{flexDirection:'row',gap:8},macro:{flex:1,padding:9,borderRadius:8,backgroundColor:'#263D52',gap:4},macroLabel:{fontSize:11,color:'#C3D0DC'},macroValue:{fontSize:13,fontWeight:'700',color:'#FFFFFF'},
+  summary:{padding:18,borderRadius:12,backgroundColor:colors.background,gap:12},eyebrow:{fontSize:10,fontWeight:'800',letterSpacing:1,color:colors.tealText},calorie:{fontSize:34,fontWeight:'800',color:colors.ink},unit:{fontSize:13,color:colors.textSecondary,fontWeight:'500'},
+  macros:{flexDirection:'row',gap:8},macro:{flex:1,padding:9,borderRadius:8,backgroundColor:colors.surface,gap:4},macroLabel:{fontSize:11,color:colors.textSecondary},macroValue:{fontSize:13,fontWeight:'700',color:colors.ink},
   card:{padding:15,borderRadius:10,borderWidth:1,borderColor: colors.border,backgroundColor:colors.surface,gap:11},heading:{fontSize:16,fontWeight:'800',color:colors.ink},help:{fontSize:12,lineHeight:18,color:colors.textSecondary},field:{flex:1,gap:5},label:{fontSize:12,fontWeight:'700',color:colors.ink},input:{minHeight:44,borderWidth:1,borderColor: colors.border,borderRadius:8,paddingHorizontal:11,color:colors.ink,backgroundColor:colors.background,fontSize:14},fields:{flexDirection:'row',gap:7},
   primary:{minHeight:48,borderRadius:8,backgroundColor:colors.primary,alignItems:'center',justifyContent:'center'},primaryText:{fontWeight:'800',color:colors.onPrimary},disabled:{opacity:0.5},section:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10},food:{fontSize:14,fontWeight:'800',color:colors.ink},delete:{fontSize:12,fontWeight:'700',color:colors.error},foodCal:{fontSize:18,fontWeight:'800',color:colors.ink},stepper:{flexDirection:'row',alignItems:'center',gap:12},step:{width:30,height:30,borderRadius:7,backgroundColor:colors.tint,alignItems:'center',justifyContent:'center'},stepText:{fontSize:18,fontWeight:'800',color:colors.tealText},portion:{minWidth:24,textAlign:'center',fontWeight:'700',color:colors.ink},
   water:{fontSize:30,fontWeight:'800',color:colors.ink},waterButton:{flex:1,minHeight:40,borderRadius:8,backgroundColor:colors.tint,borderWidth:1,borderColor: colors.border,alignItems:'center',justifyContent:'center'},waterButtonText:{fontSize:11,fontWeight:'800',color:colors.tealText},footer:{fontSize:11,lineHeight:17,textAlign:'center',color:colors.textSecondary}
-});
+}));

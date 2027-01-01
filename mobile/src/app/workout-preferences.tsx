@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getProfile, saveWorkoutPreference } from "../data/profile";
-import { colors } from "../theme/tokens";
+import { useColors, themedStyles } from "../theme/tokens";
 
 const programs = [
   { id: "ppl", label: "Push Pull Legs" },
@@ -29,6 +29,9 @@ const equipmentOptions = [
 ] as const;
 
 export default function WorkoutPreferencesScreen() {
+  const colors=useColors();
+  const styles=useStyles();
+
   const router = useRouter();
   const [program, setProgram] = useState<string | null>(null);
   const [days, setDays] = useState<number>(3);
@@ -175,7 +178,7 @@ export default function WorkoutPreferencesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(colors=>StyleSheet.create({
   loading: {
     flex: 1,
     justifyContent: "center",
@@ -265,4 +268,4 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "700",
   },
-});
+}));

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Card, Heading, ProfilePage, Section, s } from '../../components/Dashboard';
+import { Card, Heading, ProfilePage, Section, useDashboardStyles } from '../../components/Dashboard';
 import { finishWorkoutSession, getWorkoutHistory, getWorkoutSets, startWorkoutSession, updateWorkoutSet, type WorkoutSession, type WorkoutSet } from '../../data/workout';
-import { colors } from '../../theme/tokens';
+import { themedStyles } from '../../theme/tokens';
 
 const presets = [
   { title: 'Full Body', exercises: ['Bodyweight Squat', 'Push-up', 'One-arm Dumbbell Row', 'Glute Bridge', 'Dead Bug'] },
@@ -13,6 +13,9 @@ const presets = [
 const clock = (seconds: number) => `${Math.floor(seconds / 60).toString().padStart(2,'0')}:${(seconds % 60).toString().padStart(2,'0')}`;
 
 function SessionContent({ ownerId }: { ownerId: string }) {
+  const styles=useStyles();
+  const s=useDashboardStyles();
+
   const router = useRouter();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
@@ -28,6 +31,14 @@ function SessionContent({ ownerId }: { ownerId: string }) {
     const timer = setInterval(() => setElapsed(Math.floor((Date.now() - startedAt) / 1000)), 1000);
     return () => clearInterval(timer);
   }, [startedAt]);
+
+  useEffect(()=>{
+    let active=true;
+    if(!sessionId) getWorkoutHistory(ownerId).then(items=>{
+      if(active) setHistory(items.filter(item=>item.finished_at));
+    }).catch(()=>{if(active) Alert.alert('Riwayat belum termuat','Buka kembali halaman latihan.')});
+    return ()=>{active=false};
+  },[ownerId,sessionId]);
 
   async function begin(preset: typeof presets[number]) {
     if (busy) return;
@@ -106,13 +117,13 @@ function SessionContent({ ownerId }: { ownerId: string }) {
 export default function WorkoutSessionScreen() {
   return <ProfilePage>{profile => <SessionContent ownerId={profile.owner_id}/>}</ProfilePage>;
 }
-const styles=StyleSheet.create({
+const useStyles = themedStyles(colors=>StyleSheet.create({
   primary:{minHeight:48,borderRadius:8,backgroundColor:colors.primary,alignItems:'center',justifyContent:'center',paddingHorizontal:12},
   primaryText:{fontWeight:'800',color:colors.onPrimary},
   timerCard:{backgroundColor:colors.background,borderRadius:12,padding:22,alignItems:'center',gap:7},
-  timerLabel:{fontSize:10,fontWeight:'800',letterSpacing:1.3,color:'#A8D9D8'},
-  timer:{fontSize:42,fontWeight:'800',fontVariant:['tabular-nums'],color:'#FFFFFF'},
-  timerTitle:{fontSize:14,fontWeight:'700',color:'#C3D0DC'},
+  timerLabel:{fontSize:10,fontWeight:'800',letterSpacing:1.3,color:colors.tealText},
+  timer:{fontSize:42,fontWeight:'800',fontVariant:['tabular-nums'],color:colors.ink},
+  timerTitle:{fontSize:14,fontWeight:'700',color:colors.textSecondary},
   setRow:{flexDirection:'row',alignItems:'flex-end',gap:8},
   setNumber:{width:42,paddingBottom:13,fontSize:12,fontWeight:'800',color:colors.ink},
   field:{flex:1,gap:5},
@@ -121,5 +132,5 @@ const styles=StyleSheet.create({
   check:{width:38,height:40,borderWidth:1,borderColor: colors.border,borderRadius:7,alignItems:'center',justifyContent:'center',backgroundColor:colors.surface},
   checked:{backgroundColor:colors.tint,borderColor:colors.tealText},
   checkText:{fontSize:19,fontWeight:'800',color:colors.tealText},
-  notes:{minHeight:88,textAlignVertical:'top',padding:12},
-});
+  notes:{color:colors.ink,minHeight:88,textAlignVertical:'top',padding:12},
+}));

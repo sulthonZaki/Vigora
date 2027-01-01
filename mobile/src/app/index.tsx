@@ -9,9 +9,11 @@ import {
   PlusJakartaSans_800ExtraBold,
 } from "@expo-google-fonts/plus-jakarta-sans";
 import { restoreSession } from "../services/auth";
-import { colors } from "../theme/tokens";
+import { themedStyles } from "../theme/tokens";
 
 export default function StartScreen() {
+  const styles=useStyles();
+
   const router = useRouter();
 
   const [loaded, error] = useFonts({
@@ -92,7 +94,7 @@ export default function StartScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(colors=>StyleSheet.create({
   screen: {
     flex: 1,
     padding: 24,
@@ -162,4 +164,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     marginBottom: 18,
   },
-});
+}));

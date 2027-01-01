@@ -14,13 +14,16 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getProfile, saveNutritionTarget } from "../data/profile";
-import { colors } from "../theme/tokens";
+import { useColors, themedStyles } from "../theme/tokens";
 
 function toNumber(value: string) {
   return Number(value.replace(",", "."));
 }
 
 export default function NutritionTargetScreen() {
+  const colors=useColors();
+  const styles=useStyles();
+
   const router = useRouter();
   const [calories, setCalories] = useState("");
   const [protein, setProtein] = useState("");
@@ -152,7 +155,7 @@ export default function NutritionTargetScreen() {
           value={calories}
           onChangeText={setCalories}
           placeholder="Target kalori per hari"
-          placeholderTextColor="#8B9BAC"
+          placeholderTextColor={colors.textSecondary}
           keyboardType="decimal-pad"
         />
 
@@ -162,7 +165,7 @@ export default function NutritionTargetScreen() {
           value={protein}
           onChangeText={setProtein}
           placeholder="Target protein per hari"
-          placeholderTextColor="#8B9BAC"
+          placeholderTextColor={colors.textSecondary}
           keyboardType="decimal-pad"
         />
 
@@ -172,7 +175,7 @@ export default function NutritionTargetScreen() {
           value={carbs}
           onChangeText={setCarbs}
           placeholder="Target karbohidrat per hari"
-          placeholderTextColor="#8B9BAC"
+          placeholderTextColor={colors.textSecondary}
           keyboardType="decimal-pad"
         />
 
@@ -182,7 +185,7 @@ export default function NutritionTargetScreen() {
           value={fat}
           onChangeText={setFat}
           placeholder="Target lemak per hari"
-          placeholderTextColor="#8B9BAC"
+          placeholderTextColor={colors.textSecondary}
           keyboardType="decimal-pad"
         />
 
@@ -201,7 +204,7 @@ export default function NutritionTargetScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(colors=>StyleSheet.create({
   loading: {
     flex: 1,
     justifyContent: "center",
@@ -268,4 +271,4 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "700",
   },
-});
+}));

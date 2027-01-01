@@ -2,9 +2,11 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '../theme/tokens';
+import { themedStyles } from '../theme/tokens';
 
 export default function WelcomeScreen() {
+  const styles=useStyles();
+
   const router = useRouter();
   return (
     <SafeAreaView style={styles.screen}>
@@ -27,7 +29,7 @@ export default function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(colors=>StyleSheet.create({
   screen:{flex:1,padding:24,backgroundColor:colors.canvas},
   content:{flex:1,alignItems:'center',justifyContent:'center'},
   logo:{width:148,height:148},
@@ -39,4 +41,4 @@ const styles = StyleSheet.create({
   button:{minHeight:54,borderRadius:8,alignItems:'center',justifyContent:'center',backgroundColor:colors.primary},
   buttonText:{fontSize:16,fontWeight:'800',color:colors.onPrimary},
   note:{marginTop:14,marginBottom:8,textAlign:'center',fontSize:11,color:colors.textSecondary}
-});
+}));

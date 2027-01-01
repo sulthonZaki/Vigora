@@ -1,18 +1,27 @@
+import { useEffect } from "react";
+import { useTheme, restoreTheme } from "../theme/tokens";
 import { useSession } from "../stores/session";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { queryClient } from "../services/api";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { colors } from "../theme/tokens";
+import { useColors } from "../theme/tokens";
 import "../lib/google-signin";
 
 export default function RootLayout() {
+  const colors = useColors();
+
   const signedIn = useSession((state) => !!state.account);
+  const { mode, ready } = useTheme();
+  useEffect(() => {
+    void restoreTheme();
+  }, []);
+  if (!ready) return null;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
-        <StatusBar style="light" />
+        <StatusBar style={mode === "dark" ? "light" : "dark"} />
         <Stack
           screenOptions={{
             headerShown: false,

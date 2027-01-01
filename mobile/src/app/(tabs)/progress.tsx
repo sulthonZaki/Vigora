@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Card, Heading, Metric, ProfilePage, Section, s } from '../../components/Dashboard';
+import { Card, Heading, Metric, ProfilePage, Section, useDashboardStyles } from '../../components/Dashboard';
 import {
   addPersonalRecord, addWeightEntry, deletePersonalRecord, deleteWeightEntry,
   getPersonalRecords, getWeightEntries, type PersonalRecord, type WeightEntry,
 } from '../../data/progress';
-import { colors } from '../../theme/tokens';
+import { useColors, themedStyles } from '../../theme/tokens';
 
 const today = () => {
   const date = new Date();
@@ -16,6 +16,10 @@ const formatNumber = (value: number) => new Intl.NumberFormat('id-ID', { maximum
 const parse = (value: string) => Number(value.trim().replace(',', '.'));
 
 function ProgressContent({ ownerId, initialWeight, height }: { ownerId: string; initialWeight: number; height: number }) {
+  const colors=useColors();
+  const styles=useStyles();
+  const s=useDashboardStyles();
+
   const [weights, setWeights] = useState<WeightEntry[]>([]);
   const [records, setRecords] = useState<PersonalRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -137,12 +141,17 @@ export default function ProgressScreen() {
 }
 
 function Field({label, value, onChange, placeholder, numeric = false}: {label: string; value: string; onChange: (value: string) => void; placeholder: string; numeric?: boolean}) {
-  return <View style={styles.field}><Text style={styles.label}>{label}</Text><TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor="#91A0AF" keyboardType={numeric ? 'decimal-pad' : 'default'} style={styles.input}/></View>;
+  const colors=useColors();
+  const styles=useStyles();
+
+  return <View style={styles.field}><Text style={styles.label}>{label}</Text><TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={colors.textSecondary} keyboardType={numeric ? 'decimal-pad' : 'default'} style={styles.input}/></View>;
 }
 function PrimaryButton({label, onPress, disabled}: {label: string; onPress: () => void; disabled: boolean}) {
+  const styles=useStyles();
+
   return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[styles.button, disabled && {opacity: 0.5}]}><Text style={styles.buttonText}>{label}</Text></Pressable>;
 }
-const styles = StyleSheet.create({
+const useStyles = themedStyles(colors=>StyleSheet.create({
   help:{fontSize:12,lineHeight:18,color:colors.textSecondary},
   field:{flex:1,gap:5},
   label:{fontSize:12,fontWeight:'700',color:colors.ink},
@@ -156,4 +165,4 @@ const styles = StyleSheet.create({
   entryTitle:{fontSize:15,fontWeight:'800',color:colors.ink},
   delete:{fontSize:12,fontWeight:'700',color:colors.error},
   footer:{fontSize:11,lineHeight:17,textAlign:'center',color:colors.textSecondary},
-});
+}));

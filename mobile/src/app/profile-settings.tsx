@@ -1,3 +1,4 @@
+import { setTheme, useTheme, type Mode } from "../theme/tokens";
 import { apiMessage } from "../services/api";
 import { ServerCheck } from "../features/system/ServerCheck";
 import { useState } from "react";
@@ -25,11 +26,11 @@ import {
   label,
   number,
   Row,
-  s,
+  useDashboardStyles,
   useDashboardProfile,
 } from "../components/Dashboard";
 import { saveProfile } from "../data/profile";
-import { colors } from "../theme/tokens";
+import { useColors, themedStyles } from "../theme/tokens";
 
 const fields = [
   { key: "name", label: "Nama tampilan", keyboard: "default" },
@@ -40,6 +41,11 @@ const fields = [
 type ProfileDraft = Record<(typeof fields)[number]["key"], string>;
 
 export default function ProfileSettingsScreen() {
+  const colors = useColors();
+  const styles = useStyles();
+  const s = useDashboardStyles();
+
+  const mode = useTheme((state) => state.mode);
   const router = useRouter();
   const { profile, loading, error, retry } = useDashboardProfile();
   const [draft, setDraft] = useState<ProfileDraft | null>(null);
@@ -223,6 +229,45 @@ export default function ProfileSettingsScreen() {
               />
             </Card>
 
+            <Card>
+              <Text style={s.rowTitle}>Tema aplikasi</Text>
+              <View style={{ flexDirection: "row", gap: 10 }}>
+                {(["light", "dark"] as Mode[]).map((choice) => (
+                  <Pressable
+                    key={choice}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: mode === choice }}
+                    onPress={() =>
+                      void setTheme(choice).catch(() =>
+                        Alert.alert("Tema belum tersimpan", "Coba lagi."),
+                      )
+                    }
+                    style={{
+                      flex: 1,
+                      minHeight: 50,
+                      justifyContent: "center",
+                      alignItems: "center",
+                      borderRadius: 12,
+                      borderWidth: 1,
+                      backgroundColor:
+                        choice === mode ? colors.tint : colors.background,
+                      borderColor:
+                        choice === mode ? colors.tealText : colors.border,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: choice === mode ? colors.tealText : colors.ink,
+                        fontWeight: "700",
+                      }}
+                    >
+                      {choice === mode ? "✓  " : ""}
+                      {choice === "light" ? "Terang" : "Gelap"}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </Card>
             <Action
               text="Edit profil"
               icon="profile"
@@ -259,22 +304,24 @@ export default function ProfileSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  field: {
-    gap: 8,
-  },
-  input: {
-    minHeight: 48,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    backgroundColor: colors.surface,
-    color: colors.ink,
-    fontFamily: font.regular,
-    fontSize: 16,
-  },
-  disabled: {
-    opacity: 0.6,
-  },
-});
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    field: {
+      gap: 8,
+    },
+    input: {
+      minHeight: 48,
+      paddingHorizontal: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 8,
+      backgroundColor: colors.surface,
+      color: colors.ink,
+      fontFamily: font.regular,
+      fontSize: 16,
+    },
+    disabled: {
+      opacity: 0.6,
+    },
+  }),
+);

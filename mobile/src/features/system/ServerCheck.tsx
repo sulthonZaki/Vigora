@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { Text } from 'react-native';
-import { Action, s } from '../../components/Dashboard';
+import { Action, useDashboardStyles } from '../../components/Dashboard';
 import { checkHealth } from '../../services/api';
 
 export function ServerCheck() {
+  const s=useDashboardStyles();
+
   const { refetch, isFetching, error, data } = useQuery({
     queryKey: ['system', 'health'],
     queryFn: checkHealth,

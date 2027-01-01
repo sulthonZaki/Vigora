@@ -15,9 +15,12 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getProfile, saveProfile, type Profile } from "../data/profile";
-import { colors } from "../theme/tokens";
+import { useColors, themedStyles } from "../theme/tokens";
 
 export default function ProfileSetupScreen() {
+  const colors=useColors();
+  const styles=useStyles();
+
   const router = useRouter();
   const [ownerId, setOwnerId] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -145,7 +148,7 @@ export default function ProfileSetupScreen() {
           value={name}
           onChangeText={setName}
           placeholder="Nama yang ingin ditampilkan"
-          placeholderTextColor="#8B9BAC"
+          placeholderTextColor={colors.textSecondary}
           autoCapitalize="words"
         />
 
@@ -166,7 +169,7 @@ export default function ProfileSetupScreen() {
           value={height}
           onChangeText={setHeight}
           placeholder="Contoh 170"
-          placeholderTextColor="#8B9BAC"
+          placeholderTextColor={colors.textSecondary}
           keyboardType="decimal-pad"
         />
 
@@ -177,7 +180,7 @@ export default function ProfileSetupScreen() {
           value={weight}
           onChangeText={setWeight}
           placeholder="Contoh 65,5"
-          placeholderTextColor="#8B9BAC"
+          placeholderTextColor={colors.textSecondary}
           keyboardType="decimal-pad"
         />
 
@@ -257,7 +260,7 @@ export default function ProfileSetupScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(colors=>StyleSheet.create({
   loading: {
     flex: 1,
     justifyContent: "center",
@@ -341,4 +344,4 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: 15,
   },
-});
+}));

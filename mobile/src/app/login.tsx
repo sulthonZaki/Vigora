@@ -17,7 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
 import { authenticate, googleLogin, logout } from "../services/auth";
 import api, { apiMessage } from "../services/api";
-import { colors } from "../theme/tokens";
+import { useColors, themedStyles } from "../theme/tokens";
 import { currentAccount } from "../stores/session";
 
 const screens = {
@@ -74,6 +74,9 @@ const fields: Record<Mode, Field[]> = {
 };
 
 export default function LoginScreen() {
+  const colors=useColors();
+  const s=useStyles();
+
   const router = useRouter();
   const params = useLocalSearchParams<{ mode?: string }>();
   const [mode, setMode] = useState<Mode>(
@@ -300,7 +303,7 @@ export default function LoginScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = themedStyles(colors=>StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.canvas },
   content: {
     flexGrow: 1,
@@ -377,4 +380,4 @@ const s = StyleSheet.create({
     marginVertical: 12,
     padding: 12,
   },
-});
+}));
