@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -14,5 +16,23 @@ Route::prefix('v1')->middleware('throttle:60,1')->group(function () {
         }
 
         return response()->json(['status' => 'ok', 'version' => 'v1']);
+    });
+});
+
+Route::prefix('v1')->group(function () {
+    Route::prefix('auth')->middleware('throttle:10,1')->group(function () {
+        Route::post('register', [AuthController::class, 'register']);
+        Route::post('login', [AuthController::class, 'login']);
+        Route::post('google', [AuthController::class, 'google']);
+        Route::post('forgot-password', [AuthController::class, 'forgot']);
+        Route::post('reset-password', [AuthController::class, 'reset']);
+    });
+
+    Route::middleware(['auth:sanctum', 'throttle:90,1'])->group(function () {
+        Route::get('auth/me', [ProfileController::class, 'show']);
+        Route::post('auth/logout', [AuthController::class, 'logout']);
+        Route::get('profile', [ProfileController::class, 'show']);
+        Route::put('profile', [ProfileController::class, 'update']);
+        Route::put('profile/password', [AuthController::class, 'change'])->middleware('throttle:5,1');
     });
 });
