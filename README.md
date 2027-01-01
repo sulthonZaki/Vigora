@@ -1,5 +1,7 @@
 # Vigora · Elevate Your Strength
 
+Dari fase 5, ikuti [panduan Progress Analytics](docs/PROGRESS.md).
+
 Dari fase 4, ikuti [panduan kalender dan pengingat](docs/PLANNER.md).
 
 Dari fase 3, ikuti [panduan upgrade workout](docs/WORKOUT.md).
@@ -64,4 +66,4 @@ npx expo run:android
 
 Untuk sesi selanjutnya jalankan npx expo start --dev-client.
 Masuk, buka profil dari avatar Home, lalu pilih Cek koneksi server (hanya mode development).
-Pemeriksaan ini tidak mengirim data pribadi. Login Google dan email diverifikasi oleh Laravel. Profil dan ringkasan dashboard terhubung ke server. Detail latihan selesai dan program kustom ikut disinkronkan. Jurnal nutrisi dan pengukuran tubuh tetap lokal.
+Pemeriksaan ini tidak mengirim data pribadi. Login Google dan email diverifikasi oleh Laravel. Profil dan ringkasan dashboard terhubung ke server. Detail latihan selesai dan program kustom ikut disinkronkan. Pengukuran tubuh dan rekor disinkronkan saat membuka Progress. Detail jurnal nutrisi tetap lokal.

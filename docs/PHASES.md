@@ -33,8 +33,13 @@
 - [x] Impor jadwal lokal, sinkronisasi per akun dan pengingat berulang.
 - [ ] Verifikasi tampilan dan notifikasi pada perangkat. Lihat [panduan fase 5](PLANNER.md).
 
+## Fase 6 · Progress Analytics
+- [x] Berat, BMI, ukuran tubuh, grafik interaktif dan filter periode.
+- [x] Statistik sesi, volume, kekuatan dan rekor per gerakan.
+- [x] Sinkronisasi pengukuran dan perbandingan foto privat.
+- [ ] Verifikasi dua tema, galeri dan grafik di HP. Lihat [panduan fase 6](PROGRESS.md).
+
 ## Berikutnya
-- [ ] 6. Grafik dan progres historis.
 - [ ] 7. Integrasi jurnal nutrisi dengan API.
 - [ ] 8. AI Trainer melalui Laravel.
 - [ ] 9. Profil, preferensi dan keamanan akun.
