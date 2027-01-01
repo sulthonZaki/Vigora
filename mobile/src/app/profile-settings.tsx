@@ -1,3 +1,4 @@
+import { ServerCheck } from '../features/system/ServerCheck';
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -219,6 +220,7 @@ export default function ProfileSettingsScreen() {
               }}
             />
 
+            {__DEV__ && <ServerCheck />}
             <Action
               secondary
               icon="logout"
