@@ -1,5 +1,7 @@
 # Vigora · Elevate Your Strength
 
+Dari fase 4, ikuti [panduan kalender dan pengingat](docs/PLANNER.md).
+
 Dari fase 3, ikuti [panduan upgrade workout](docs/WORKOUT.md).
 
 Dari fase 2, ikuti [panduan dashboard dan tema](docs/DASHBOARD.md).

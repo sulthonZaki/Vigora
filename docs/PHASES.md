@@ -28,8 +28,12 @@
 - [x] Ringkasan, volume, riwayat, rekor dan sinkronisasi detail lewat Laravel.
 - [ ] Verifikasi interaksi di HP. Lihat [panduan fase 4](WORKOUT.md).
 
+## Fase 5 · Workout Planner
+- [x] Kalender mingguan, program, sesi terjadwal, hari istirahat dan pintasan Home.
+- [x] Impor jadwal lokal, sinkronisasi per akun dan pengingat berulang.
+- [ ] Verifikasi tampilan dan notifikasi pada perangkat. Lihat [panduan fase 5](PLANNER.md).
+
 ## Berikutnya
-- [ ] 5. Sinkronisasi planner dan pengingat.
 - [ ] 6. Grafik dan progres historis.
 - [ ] 7. Integrasi jurnal nutrisi dengan API.
 - [ ] 8. AI Trainer melalui Laravel.
