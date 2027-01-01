@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\WorkoutController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,9 @@ Route::prefix('v1')->group(function () {
         Route::get('workout-plans', [WorkoutController::class, 'plans']);
         Route::put('workout-plans/{id}', [WorkoutController::class, 'savePlan'])->where('id', '[a-zA-Z0-9_-]{1,100}');
         Route::delete('workout-plans/{id}', [WorkoutController::class, 'deletePlan']);
+        Route::get('workout-schedules', [ScheduleController::class, 'index']);
+        Route::put('workout-schedules/{day}', [ScheduleController::class, 'save'])->where('day', '[1-7]');
+        Route::delete('workout-schedules/{day}', [ScheduleController::class, 'destroy'])->where('day', '[1-7]');
         Route::get('dashboard', [DashboardController::class, 'show']);
         Route::put('dashboard/snapshot', [DashboardController::class, 'sync']);
         Route::put('dashboard/target', [DashboardController::class, 'target']);
