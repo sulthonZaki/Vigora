@@ -1,8 +1,12 @@
-import * as SQLite from 'expo-sqlite';
+import api from "../services/api";
+import { currentAccount } from "../stores/session";
+import * as SQLite from "expo-sqlite";
 
 export type Profile = {
   owner_id: string;
   name: string;
+  age: number | null;
+  experience: string | null;
   height_cm: number;
   weight_kg: number;
   goal: string | null;
@@ -15,7 +19,7 @@ export type Profile = {
   fat_target: number | null;
 };
 
-const databasePromise = SQLite.openDatabaseAsync('vigora.db');
+const databasePromise = SQLite.openDatabaseAsync("vigora.db");
 
 async function getDatabase() {
   const database = await databasePromise;
@@ -30,25 +34,27 @@ async function getDatabase() {
   `);
 
   const columns = await database.getAllAsync<{ name: string }>(
-    'PRAGMA table_info(profiles)'
+    "PRAGMA table_info(profiles)",
   );
   const existing = new Set(columns.map((column) => column.name));
 
   const additions = [
-    ['goal', 'TEXT'],
-    ['workout_program', 'TEXT'],
-    ['workout_days', 'INTEGER'],
-    ['equipment', 'TEXT'],
-    ['calorie_target', 'REAL'],
-    ['protein_target', 'REAL'],
-    ['carb_target', 'REAL'],
-    ['fat_target', 'REAL'],
+    ["age", "INTEGER"],
+    ["experience", "TEXT"],
+    ["goal", "TEXT"],
+    ["workout_program", "TEXT"],
+    ["workout_days", "INTEGER"],
+    ["equipment", "TEXT"],
+    ["calorie_target", "REAL"],
+    ["protein_target", "REAL"],
+    ["carb_target", "REAL"],
+    ["fat_target", "REAL"],
   ] as const;
 
   for (const [name, type] of additions) {
     if (!existing.has(name)) {
       await database.execAsync(
-        `ALTER TABLE profiles ADD COLUMN ${name} ${type}`
+        `ALTER TABLE profiles ADD COLUMN ${name} ${type}`,
       );
     }
   }
@@ -60,86 +66,78 @@ export async function getProfile(ownerId: string) {
   const database = await getDatabase();
 
   return database.getFirstAsync<Profile>(
-    `SELECT owner_id, name, height_cm, weight_kg, goal,
+    `SELECT owner_id, name, age, experience, height_cm, weight_kg, goal,
             workout_program, workout_days, equipment,
             calorie_target, protein_target, carb_target, fat_target
      FROM profiles
      WHERE owner_id = ?`,
-    ownerId
+    ownerId,
   );
 }
 
-export async function saveProfile(
-  profile: Pick<
-    Profile,
-    'owner_id' | 'name' | 'height_cm' | 'weight_kg'
-  >
-) {
-  const database = await getDatabase();
+const fields = [
+  "name",
+  "age",
+  "experience",
+  "height_cm",
+  "weight_kg",
+  "goal",
+  "workout_program",
+  "workout_days",
+  "equipment",
+  "calorie_target",
+  "protein_target",
+  "carb_target",
+  "fat_target",
+] as const;
 
-  await database.runAsync(
-    `INSERT INTO profiles (owner_id, name, height_cm, weight_kg)
-     VALUES (?, ?, ?, ?)
-     ON CONFLICT(owner_id) DO UPDATE SET
-       name = excluded.name,
-       height_cm = excluded.height_cm,
-       weight_kg = excluded.weight_kg`,
+export async function cacheProfile(profile: Profile) {
+  const db = await getDatabase();
+  const columns = fields.join(",");
+  const placeholders = fields.map(() => "?").join(",");
+  const updates = fields.map((field) => field + "=excluded." + field).join(",");
+  await db.runAsync(
+    "INSERT INTO profiles (owner_id," +
+      columns +
+      ") VALUES (?," +
+      placeholders +
+      ") ON CONFLICT(owner_id) DO UPDATE SET " +
+      updates,
     profile.owner_id,
-    profile.name,
-    profile.height_cm,
-    profile.weight_kg
+    ...fields.map((field) => profile[field]),
   );
 }
 
-export async function saveGoal(ownerId: string, goal: string) {
-  const database = await getDatabase();
-
-  await database.runAsync(
-    'UPDATE profiles SET goal = ? WHERE owner_id = ?',
-    goal,
-    ownerId
-  );
+async function update(ownerId: string, changes: Partial<Profile>) {
+  const previous = await getProfile(ownerId);
+  if (currentAccount()?.id !== ownerId) throw new Error("Sesi berubah.");
+  const { owner_id, ...payload } = {
+    ...previous,
+    ...changes,
+    owner_id: ownerId,
+  };
+  const { data } = await api.put("profile", payload);
+  if (data.data.owner_id !== owner_id) throw new Error("Profil tidak cocok.");
+  await cacheProfile({ ...data.data.profile, owner_id, name: data.data.name });
 }
 
-export async function saveWorkoutPreference(
-  ownerId: string,
-  program: string,
-  days: number,
-  equipment: string
+export function saveProfile(
+  profile: Pick<Profile, "owner_id" | "name" | "height_cm" | "weight_kg"> &
+    Partial<Pick<Profile, "age" | "experience">>,
 ) {
-  const database = await getDatabase();
-
-  await database.runAsync(
-    `UPDATE profiles
-     SET workout_program = ?, workout_days = ?, equipment = ?
-     WHERE owner_id = ?`,
-    program,
-    days,
-    equipment,
-    ownerId
-  );
+  return update(profile.owner_id, profile);
 }
-
-export async function saveNutritionTarget(
-  ownerId: string,
-  calories: number,
-  protein: number,
-  carbs: number,
-  fat: number
-) {
-  const database = await getDatabase();
-
-  await database.runAsync(
-    `UPDATE profiles
-     SET calorie_target = ?,
-         protein_target = ?,
-         carb_target = ?,
-         fat_target = ?
-     WHERE owner_id = ?`,
-    calories,
-    protein,
-    carbs,
-    fat,
-    ownerId
-  );
-}
+export const saveGoal = (id: string, goal: string) => update(id, { goal });
+export const saveWorkoutPreference = (
+  id: string,
+  workout_program: string,
+  workout_days: number,
+  equipment: string,
+) => update(id, { workout_program, workout_days, equipment });
+export const saveNutritionTarget = (
+  id: string,
+  calorie_target: number,
+  protein_target: number,
+  carb_target: number,
+  fat_target: number,
+) => update(id, { calorie_target, protein_target, carb_target, fat_target });
