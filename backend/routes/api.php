@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\WorkoutController;
 use Illuminate\Support\Facades\DB;
@@ -41,6 +42,12 @@ Route::prefix('v1')->group(function () {
         Route::get('workout-schedules', [ScheduleController::class, 'index']);
         Route::put('workout-schedules/{day}', [ScheduleController::class, 'save'])->where('day', '[1-7]');
         Route::delete('workout-schedules/{day}', [ScheduleController::class, 'destroy'])->where('day', '[1-7]');
+        Route::get('progress/overview', [ProgressController::class, 'overview']);
+        Route::post('progress/sync', [ProgressController::class, 'sync']);
+        Route::get('progress/photos', [ProgressController::class, 'photos']);
+        Route::post('progress/photos', [ProgressController::class, 'upload'])->middleware('throttle:10,1');
+        Route::get('progress/photos/{id}', [ProgressController::class, 'view'])->whereNumber('id');
+        Route::delete('progress/photos/{id}', [ProgressController::class, 'remove'])->whereNumber('id');
         Route::get('dashboard', [DashboardController::class, 'show']);
         Route::put('dashboard/snapshot', [DashboardController::class, 'sync']);
         Route::put('dashboard/target', [DashboardController::class, 'target']);
