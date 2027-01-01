@@ -1,5 +1,7 @@
 # Vigora · Elevate Your Strength
 
+Untuk memperbarui dari fase 1, ikuti [panduan akun dan onboarding](docs/AUTH.md).
+
 Aplikasi fitness dengan Expo, TypeScript dan Laravel 13. Lihat [status fase](docs/PHASES.md).
 Dokumen desain dan rencana awal di docs yang menyebut FastAPI atau tema terang adalah arsip keputusan sebelumnya.
 
@@ -7,18 +9,18 @@ Dokumen desain dan rencana awal di docs yang menyebut FastAPI atau tema terang a
 
 Siapkan PHP 8.3+ dengan pdo_mysql, Composer 2 dan MySQL 8. Aktifkan MySQL di Laragon.
 Buat database kosong vigora (utf8mb4) dan akun MySQL khusus yang memiliki akses pada database tersebut.
-Di PowerShell dari root repo, jalankan langkah salin hanya saat instalasi pertama.
+Di Git Bash dari root repo, jalankan langkah salin hanya saat instalasi pertama.
 
-~~~powershell
-Set-Location backend
+~~~bash
+cd backend
 composer install
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
+test -f .env || cp .env.example .env
 ~~~
 
 Sesuaikan DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME dan DB_PASSWORD di backend/.env.
 Jalankan key:generate sekali saat APP_KEY masih kosong. Jangan mengganti key instalasi lama.
 
-~~~powershell
+~~~bash
 php artisan key:generate
 php artisan migrate
 php artisan test
@@ -34,11 +36,11 @@ dengan php artisan migrate:status. Tes PHPUnit memakai SQLite dalam memori.
 
 Gunakan Node.js 22.17+ dan npm. Buka terminal kedua dari root repo.
 
-~~~powershell
-Set-Location mobile
-npm.cmd ci
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-npm.cmd run typecheck
+~~~bash
+cd mobile
+npm ci
+test -f .env || cp .env.example .env
+npm run typecheck
 ~~~
 
 EXPO_PUBLIC_API_URL di mobile/.env memakai http://10.0.2.2:8000/api/v1 untuk emulator Android.
@@ -50,11 +52,10 @@ Google Sign-In membutuhkan development build dengan konfigurasi OAuth Android ya
 package dan SHA-1 sertifikat. Setelah perubahan native, buat ulang development build
 dengan Android SDK dan JDK yang sesuai atau gunakan profil development EAS.
 
-~~~powershell
-npx.cmd expo run:android
+~~~bash
+npx expo run:android
 ~~~
 
-Untuk sesi selanjutnya jalankan npx.cmd expo start --dev-client.
+Untuk sesi selanjutnya jalankan npx expo start --dev-client.
 Masuk, buka profil dari avatar Home, lalu pilih Cek koneksi server (hanya mode development).
-Pemeriksaan ini tidak mengirim data pribadi. Login Google dan penyimpanan SQLite tetap lokal.
-Hindari memakai beberapa akun untuk nutrisi di perangkat yang sama sampai pemisahan data diperbaiki.
+Pemeriksaan ini tidak mengirim data pribadi. Login Google dan email diverifikasi oleh Laravel. Profil terhubung ke server, sementara jurnal latihan, progres dan nutrisi masih lokal.
