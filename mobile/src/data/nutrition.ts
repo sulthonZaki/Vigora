@@ -1,4 +1,5 @@
-import * as SQLite from 'expo-sqlite';
+import { currentAccount } from "../stores/session";
+import * as SQLite from "expo-sqlite";
 
 export type NutritionEntry = {
   id: string;
@@ -13,10 +14,15 @@ export type NutritionEntry = {
   created_at: string;
 };
 
-const databasePromise = SQLite.openDatabaseAsync('vigora.db');
+// Legacy vigora.db entries have no owner. Never assign them to the first login.
+const journals = new Map<string, Promise<SQLite.SQLiteDatabase>>();
 
 async function getDatabase() {
-  const database = await databasePromise;
+  const owner = currentAccount()?.id;
+  if (!owner) throw new Error("Masuk kembali.");
+  if (!journals.has(owner))
+    journals.set(owner, SQLite.openDatabaseAsync("journal-" + owner + ".db"));
+  const database = await journals.get(owner)!;
   await database.execAsync(`
     CREATE TABLE IF NOT EXISTS nutrition_entries (
       id TEXT PRIMARY KEY NOT NULL,
@@ -52,7 +58,7 @@ export async function getNutritionEntries(day: string) {
 }
 
 export async function addNutritionEntry(
-  entry: Omit<NutritionEntry, 'id' | 'created_at'>,
+  entry: Omit<NutritionEntry, "id" | "created_at">,
 ) {
   const database = await getDatabase();
   const id = `food-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
@@ -77,11 +83,11 @@ export async function addNutritionEntry(
 export async function updateNutritionServings(id: string, servings: number) {
   const database = await getDatabase();
   if (servings <= 0) {
-    await database.runAsync('DELETE FROM nutrition_entries WHERE id = ?', id);
+    await database.runAsync("DELETE FROM nutrition_entries WHERE id = ?", id);
     return;
   }
   await database.runAsync(
-    'UPDATE nutrition_entries SET servings = ? WHERE id = ?',
+    "UPDATE nutrition_entries SET servings = ? WHERE id = ?",
     servings,
     id,
   );
@@ -89,13 +95,13 @@ export async function updateNutritionServings(id: string, servings: number) {
 
 export async function deleteNutritionEntry(id: string) {
   const database = await getDatabase();
-  await database.runAsync('DELETE FROM nutrition_entries WHERE id = ?', id);
+  await database.runAsync("DELETE FROM nutrition_entries WHERE id = ?", id);
 }
 
 export async function getWaterAmount(day: string) {
   const database = await getDatabase();
   const row = await database.getFirstAsync<{ amount_ml: number }>(
-    'SELECT amount_ml FROM water_logs WHERE logged_on = ?',
+    "SELECT amount_ml FROM water_logs WHERE logged_on = ?",
     day,
   );
   return row?.amount_ml ?? 0;
