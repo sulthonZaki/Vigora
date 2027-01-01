@@ -91,7 +91,6 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen name="ai-coach" options={{ href: null }} />
-      <Tabs.Screen name="workout-session" options={{ href: null }} />
     </Tabs>
   );
 }

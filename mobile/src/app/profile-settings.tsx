@@ -143,7 +143,7 @@ export default function ProfileSettingsScreen() {
   }
 
   return (
-    <SafeAreaView style={s.page}>
+    <SafeAreaView edges={["top", "left", "right"]} style={s.page}>
       <ScrollView
         contentContainerStyle={s.content}
         keyboardShouldPersistTaps="handled"
@@ -194,10 +194,6 @@ export default function ProfileSettingsScreen() {
           </>
         ) : (
           <>
-            <Pressable accessibilityRole="button" hitSlop={8} onPress={goBack}>
-              <Text style={s.link}>‹ Kembali</Text>
-            </Pressable>
-
             <Heading title="Profil & Pengaturan" />
 
             <Card>

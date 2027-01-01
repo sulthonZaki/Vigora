@@ -1,3 +1,4 @@
+import { BestLifts } from '../../features/workout/overview';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Card, Heading, Metric, ProfilePage, Section, useDashboardStyles } from '../../components/Dashboard';
@@ -116,7 +117,7 @@ function ProgressContent({ ownerId, initialWeight, height }: { ownerId: string; 
         <Pressable accessibilityRole="button" onPress={() => confirmDeleteWeight(item)}><Text style={styles.delete}>Hapus</Text></Pressable>
       </View>)}
 
-    <Section title="Personal record latihan"/>
+    <BestLifts owner={ownerId}/><Section title="Personal record manual"/>
     <Card>
       <Text style={styles.help}>Simpan beban dan jumlah repetisi terbaik untuk setiap gerakan.</Text>
       <Field label="Nama gerakan" value={exercise} onChange={setExercise} placeholder="Contoh: Bench Press"/>

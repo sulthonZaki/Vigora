@@ -31,6 +31,7 @@ export default function RootLayout() {
           <Stack.Screen name="index" />
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="workout-session" />
             <Stack.Screen name="profile-setup" />
             <Stack.Screen name="goal" />
             <Stack.Screen name="workout-preferences" />

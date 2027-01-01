@@ -523,7 +523,7 @@ export default function HomeScreen() {
               <Section
                 title="Latihan terakhir"
                 action="Riwayat"
-                onPress={() => router.navigate("/workout-session")}
+                onPress={() => router.push({pathname:"/workout-session",params:{view:"history"}})}
               />
               {info.recent ? (
                 <Row
@@ -534,7 +534,7 @@ export default function HomeScreen() {
                     " · " +
                     duration(info.recent.seconds)
                   }
-                  onPress={() => router.navigate("/workout-session")}
+                  onPress={() => router.push({pathname:"/workout-session",params:{view:"history"}})}
                 />
               ) : (
                 <Text style={s.secondary}>

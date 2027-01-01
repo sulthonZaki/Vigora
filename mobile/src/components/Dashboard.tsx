@@ -53,7 +53,7 @@ export function useDashboardProfile() {
 export function DashboardPage({ children }: { children: ReactNode }) {
   const s=useDashboardStyles();
 
-  return <SafeAreaView style={s.page} edges={['top', 'left', 'right']}><ScrollView style={s.page} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>{children}</ScrollView></SafeAreaView>;
+  return <SafeAreaView style={s.page} edges={['top', 'left', 'right']}><ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets style={s.page} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>{children}</ScrollView></SafeAreaView>;
 }
 
 export function ProfilePage({ children }: { children: (profile: DashboardProfile) => ReactNode }) {

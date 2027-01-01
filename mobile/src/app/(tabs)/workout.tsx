@@ -27,13 +27,9 @@ import {
 import { VigoraIcon } from "../../components/VigoraIcon";
 import { useColors, themedStyles } from "../../theme/tokens";
 
-type Exercise = {
-  id: string;
-  name: string;
-  muscle: string;
-  equipment: string;
-  steps: string[];
-};
+import { useCatalog } from "../../features/workout/catalog";
+import { MuscleMap } from "../../features/workout/muscle-map";
+import { TrainingOverview } from "../../features/workout/overview";
 
 type WorkoutDay = {
   day: string;
@@ -47,97 +43,6 @@ type WorkoutDayRow = {
   exercise_ids: string;
 };
 
-const exercises: Exercise[] = [
-  {
-    id: "push-up",
-    name: "Push-up",
-    muscle: "Dada",
-    equipment: "Tanpa alat",
-    steps: [
-      "Posisikan tangan sedikit lebih lebar dari bahu.",
-      "Jaga badan tetap segaris saat menurunkan dada.",
-      "Dorong lantai untuk kembali ke posisi awal.",
-    ],
-  },
-  {
-    id: "dumbbell-bench-press",
-    name: "Dumbbell Bench Press",
-    muscle: "Dada",
-    equipment: "Dumbbell dan bangku",
-    steps: [
-      "Berbaring di bangku dengan telapak kaki menapak.",
-      "Turunkan dumbbell ke sisi dada secara terkontrol.",
-      "Dorong kedua dumbbell ke atas dan kembali ke posisi awal.",
-    ],
-  },
-  {
-    id: "one-arm-dumbbell-row",
-    name: "One-arm Dumbbell Row",
-    muscle: "Punggung",
-    equipment: "Dumbbell dan bangku",
-    steps: [
-      "Tumpukan satu tangan pada bangku dan pegang dumbbell dengan tangan lain.",
-      "Tarik siku ke arah pinggul tanpa memutar badan.",
-      "Turunkan dumbbell perlahan, lalu ulangi pada sisi lain.",
-    ],
-  },
-  {
-    id: "lat-pulldown",
-    name: "Lat Pulldown",
-    muscle: "Punggung",
-    equipment: "Mesin kabel",
-    steps: [
-      "Duduk dengan paha tertahan bantalan, lalu genggam batang.",
-      "Tarik batang ke arah dada atas sambil mengarahkan siku ke bawah.",
-      "Kembalikan batang perlahan tanpa mengayunkan badan.",
-    ],
-  },
-  {
-    id: "bodyweight-squat",
-    name: "Bodyweight Squat",
-    muscle: "Kaki",
-    equipment: "Tanpa alat",
-    steps: [
-      "Berdiri dengan kaki kira-kira selebar bahu.",
-      "Tekuk pinggul dan lutut sambil menjaga telapak kaki tetap menapak.",
-      "Dorong lantai dengan kedua kaki untuk kembali berdiri.",
-    ],
-  },
-  {
-    id: "glute-bridge",
-    name: "Glute Bridge",
-    muscle: "Bokong",
-    equipment: "Tanpa alat",
-    steps: [
-      "Telentang dengan lutut tertekuk dan telapak kaki menapak.",
-      "Angkat pinggul hingga bahu, pinggul, dan lutut membentuk garis.",
-      "Turunkan pinggul secara terkontrol.",
-    ],
-  },
-  {
-    id: "dumbbell-shoulder-press",
-    name: "Dumbbell Shoulder Press",
-    muscle: "Bahu",
-    equipment: "Dumbbell",
-    steps: [
-      "Mulai dengan dumbbell di sisi bahu dan kaki menapak.",
-      "Dorong dumbbell ke atas sambil menjaga badan tetap stabil.",
-      "Turunkan kembali ke posisi awal secara terkontrol.",
-    ],
-  },
-  {
-    id: "dead-bug",
-    name: "Dead Bug",
-    muscle: "Otot inti",
-    equipment: "Tanpa alat",
-    steps: [
-      "Telentang dengan lengan mengarah ke atas dan lutut ditekuk.",
-      "Turunkan satu lengan dan kaki yang berlawanan secara perlahan.",
-      "Kembali ke posisi awal sambil menjaga punggung bawah stabil, lalu ganti sisi.",
-    ],
-  },
-];
-
 const weekdays = [
   "Senin",
   "Selasa",
@@ -146,16 +51,6 @@ const weekdays = [
   "Jumat",
   "Sabtu",
   "Minggu",
-];
-
-const muscles = [
-  "Semua",
-  ...new Set(exercises.map((exercise) => exercise.muscle)),
-];
-
-const equipmentOptions = [
-  "Semua",
-  ...new Set(exercises.map((exercise) => exercise.equipment)),
 ];
 
 let plannerDatabase: Promise<SQLite.SQLiteDatabase> | undefined;
@@ -196,8 +91,8 @@ function Filter({
   selected: string;
   onChange: (option: string) => void;
 }) {
-  const styles=useStyles();
-  const s=useDashboardStyles();
+  const styles = useStyles();
+  const s = useDashboardStyles();
 
   return (
     <View style={styles.filter}>
@@ -231,11 +126,13 @@ function Filter({
 }
 
 function WeeklyPlanner({ ownerId }: { ownerId: string }) {
-  const colors=useColors();
-  const styles=useStyles();
-  const s=useDashboardStyles();
+  const colors = useColors();
+  const styles = useStyles();
+  const s = useDashboardStyles();
 
-  const [day, setDay] = useState("Senin");
+  const exercises = useCatalog();
+  const router = useRouter();
+  const [day, setDay] = useState(weekdays[(new Date().getDay() + 6) % 7]);
   const [week, setWeek] = useState<WorkoutDay[] | null>(null);
   const [draft, setDraft] = useState<WorkoutDay | null>(null);
   const [saving, setSaving] = useState(false);
@@ -442,6 +339,21 @@ function WeeklyPlanner({ ownerId }: { ownerId: string }) {
         </Text>
       ))}
 
+      {!!currentDay?.exerciseIds.length && (
+        <Action
+          text="Mulai sesi terjadwal"
+          icon="workout"
+          onPress={() =>
+            router.push({
+              pathname: "/workout-session",
+              params: {
+                ids: currentDay.exerciseIds.join(","),
+                title: currentDay.title,
+              },
+            })
+          }
+        />
+      )}
       <Action
         text={currentDay?.title ? "Edit sesi" : "Atur sesi"}
         onPress={() => {
@@ -465,11 +377,19 @@ function WeeklyPlanner({ ownerId }: { ownerId: string }) {
 }
 
 export default function WorkoutScreen() {
-  const colors=useColors();
-  const styles=useStyles();
-  const s=useDashboardStyles();
+  const colors = useColors();
+  const styles = useStyles();
+  const s = useDashboardStyles();
 
   const router = useRouter();
+  const exercises = useCatalog();
+  const [panel, setPanel] = useState("Gerakan");
+  const [level, setLevel] = useState("Semua");
+  const muscles = ["Semua", ...new Set(exercises.map((e) => e.muscle))];
+  const equipmentOptions = [
+    "Semua",
+    ...new Set(exercises.map((e) => e.equipment)),
+  ];
   const [query, setQuery] = useState("");
   const [muscle, setMuscle] = useState("Semua");
   const [equipment, setEquipment] = useState("Semua");
@@ -483,6 +403,7 @@ export default function WorkoutScreen() {
 
     return (
       searchable.includes(search) &&
+      (level === "Semua" || exercise.level === level) &&
       (muscle === "Semua" || exercise.muscle === muscle) &&
       (equipment === "Semua" || exercise.equipment === equipment)
     );
@@ -493,155 +414,194 @@ export default function WorkoutScreen() {
       {(profile) => (
         <>
           <Heading title="Workout" />
-          <Action text="Mulai workout session" icon="workout" onPress={() => router.push('/workout-session')} />
-
-          <Card tint>
-            <View style={s.row}>
-              <IconBox name="workout" />
-
-              <View style={styles.info}>
-                <Text style={s.sectionTitle}>
-                  {label(profile.workout_program)}
-                </Text>
-                <Text style={s.secondary}>
-                  {number(profile.workout_days)} hari/minggu ·{" "}
-                  {label(profile.equipment)}
-                </Text>
+          <TrainingOverview
+            owner={profile.owner_id}
+            subtitle={
+              label(profile.workout_program) +
+              " · " +
+              number(profile.workout_days) +
+              " hari/minggu"
+            }
+          />
+          <View style={s.metricsRow}>
+            {["Gerakan", "Jadwal"].map((value) => (
+              <View key={value} style={s.metric}>
+                <Action
+                  secondary={panel !== value}
+                  text={value}
+                  icon={value === "Gerakan" ? "book" : "calendar"}
+                  onPress={() => setPanel(value)}
+                />
               </View>
-            </View>
-          </Card>
+            ))}
+          </View>
+          {panel === "Jadwal" ? (
+            <WeeklyPlanner key={profile.owner_id} ownerId={profile.owner_id} />
+          ) : (
+            <>
+              <Section title="Pustaka gerakan" />
 
-          <Section title="Workout Planner" />
-          <WeeklyPlanner key={profile.owner_id} ownerId={profile.owner_id} />
+              <TextInput
+                accessibilityLabel="Cari gerakan"
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Cari gerakan, otot, atau alat"
+                placeholderTextColor={colors.textSecondary}
+                autoCorrect={false}
+                returnKeyType="search"
+                style={styles.search}
+              />
 
-          <Section title="Exercise Library" />
+              <Filter
+                title="Target otot"
+                options={muscles}
+                selected={muscle}
+                onChange={setMuscle}
+              />
 
-          <TextInput
-            accessibilityLabel="Cari gerakan"
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Cari gerakan, otot, atau alat"
-            placeholderTextColor={colors.textSecondary}
-            autoCorrect={false}
-            returnKeyType="search"
-            style={styles.search}
-          />
+              <Filter
+                title="Peralatan"
+                options={equipmentOptions}
+                selected={equipment}
+                onChange={setEquipment}
+              />
 
-          <Filter
-            title="Target otot"
-            options={muscles}
-            selected={muscle}
-            onChange={setMuscle}
-          />
+              <Filter
+                title="Tingkat kesulitan"
+                options={["Semua", "Pemula", "Menengah", "Mahir"]}
+                selected={level}
+                onChange={setLevel}
+              />
+              <Text style={s.secondary}>{results.length} gerakan</Text>
 
-          <Filter
-            title="Peralatan"
-            options={equipmentOptions}
-            selected={equipment}
-            onChange={setEquipment}
-          />
+              {results.length === 0 && (
+                <Card>
+                  <Text style={s.secondary}>
+                    Coba kata kunci atau filter lain.
+                  </Text>
+                </Card>
+              )}
 
-          <Text style={s.secondary}>{results.length} gerakan</Text>
+              {results.map((exercise) => {
+                const expanded = openId === exercise.id;
 
-          {results.length === 0 && (
-            <Card>
-              <Text style={s.secondary}>Coba kata kunci atau filter lain.</Text>
-            </Card>
+                return (
+                  <Card key={exercise.id}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ expanded }}
+                      onPress={() =>
+                        setOpenId((current) =>
+                          current === exercise.id ? null : exercise.id,
+                        )
+                      }
+                      style={s.row}
+                    >
+                      <IconBox name="book" />
+
+                      <View style={styles.info}>
+                        <Text style={s.rowTitle}>{exercise.name}</Text>
+                        <Text style={s.secondary}>
+                          {exercise.muscle} · {exercise.equipment}
+                        </Text>
+                      </View>
+
+                      <View style={expanded && styles.openIcon}>
+                        <VigoraIcon
+                          name="chevron"
+                          size={18}
+                          color={colors.textSecondary}
+                        />
+                      </View>
+                    </Pressable>
+
+                    {expanded && (
+                      <View style={styles.steps}>
+                        <View style={s.divider} />
+                        <View style={s.row}>
+                          <MuscleMap muscle={exercise.muscle} />
+                          <View style={{ flex: 1, gap: 6 }}>
+                            <Text style={s.rowTitle}>{exercise.level}</Text>
+                            <Text style={s.secondary}>
+                              Otot pendukung · {exercise.secondary}
+                            </Text>
+                            <Text style={s.secondary}>
+                              Contoh · {exercise.sets} set × {exercise.reps}{" "}
+                              reps
+                            </Text>
+                          </View>
+                        </View>
+                        <Text style={s.rowTitle}>Panduan gerakan</Text>
+
+                        {exercise.steps.map((step, index) => (
+                          <Text key={step} style={s.secondary}>
+                            {index + 1}. {step}
+                          </Text>
+                        ))}
+                        <Action
+                          icon="workout"
+                          text="Tambahkan ke latihan"
+                          onPress={() =>
+                            router.push({
+                              pathname: "/workout-session",
+                              params: { ids: exercise.id },
+                            })
+                          }
+                        />
+                      </View>
+                    )}
+                  </Card>
+                );
+              })}
+            </>
           )}
-
-          {results.map((exercise) => {
-            const expanded = openId === exercise.id;
-
-            return (
-              <Card key={exercise.id}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded }}
-                  onPress={() =>
-                    setOpenId((current) =>
-                      current === exercise.id ? null : exercise.id,
-                    )
-                  }
-                  style={s.row}
-                >
-                  <IconBox name="book" />
-
-                  <View style={styles.info}>
-                    <Text style={s.rowTitle}>{exercise.name}</Text>
-                    <Text style={s.secondary}>
-                      {exercise.muscle} · {exercise.equipment}
-                    </Text>
-                  </View>
-
-                  <View style={expanded && styles.openIcon}>
-                    <VigoraIcon
-                      name="chevron"
-                      size={18}
-                      color={colors.textSecondary}
-                    />
-                  </View>
-                </Pressable>
-
-                {expanded && (
-                  <View style={styles.steps}>
-                    <View style={s.divider} />
-                    <Text style={s.rowTitle}>Panduan gerakan</Text>
-
-                    {exercise.steps.map((step, index) => (
-                      <Text key={step} style={s.secondary}>
-                        {index + 1}. {step}
-                      </Text>
-                    ))}
-                  </View>
-                )}
-              </Card>
-            );
-          })}
         </>
       )}
     </ProfilePage>
   );
 }
 
-const useStyles = themedStyles(colors=>StyleSheet.create({
-  search: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    backgroundColor: colors.surface,
-    color: colors.ink,
-    paddingHorizontal: 14,
-    fontFamily: font.regular,
-    fontSize: 14,
-  },
-  info: {
-    flex: 1,
-    gap: 3,
-  },
-  filter: {
-    gap: 6,
-  },
-  options: {
-    gap: 8,
-  },
-  chip: {
-    minHeight: 40,
-    justifyContent: "center",
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    backgroundColor: colors.surface,
-  },
-  activeChip: {
-    backgroundColor: colors.tint,
-    borderColor: colors.tealText,
-  },
-  openIcon: {
-    transform: [{ rotate: "90deg" }],
-  },
-  steps: {
-    gap: 8,
-  },
-}));
+const useStyles = themedStyles((colors) =>
+  StyleSheet.create({
+    search: {
+      minHeight: 48,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 8,
+      backgroundColor: colors.surface,
+      color: colors.ink,
+      paddingHorizontal: 14,
+      fontFamily: font.regular,
+      fontSize: 14,
+    },
+    info: {
+      flex: 1,
+      gap: 3,
+    },
+    filter: {
+      gap: 6,
+    },
+    options: {
+      gap: 8,
+    },
+    chip: {
+      minHeight: 48,
+      justifyContent: "center",
+      paddingHorizontal: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 8,
+      backgroundColor: colors.surface,
+    },
+    activeChip: {
+      backgroundColor: colors.tint,
+      borderColor: colors.tealText,
+    },
+    openIcon: {
+      transform: [{ rotate: "90deg" }],
+    },
+    steps: {
+      gap: 8,
+    },
+  }),
+);
