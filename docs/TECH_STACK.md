@@ -1,3 +1,5 @@
+> Rencana lama. Acuan saat ini ada di [README](../README.md) dan [status fase](PHASES.md). Backend menggunakan Laravel 13 dan MySQL.
+
 # Vigora · Pilihan teknologi
 
 ## Yang sudah ada

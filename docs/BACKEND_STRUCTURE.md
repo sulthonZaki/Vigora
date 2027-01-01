@@ -1,3 +1,5 @@
+> Rencana lama. Acuan saat ini ada di [README](../README.md) dan [status fase](PHASES.md). Backend menggunakan Laravel 13 dan MySQL.
+
 # Vigora · Rancangan data dan API
 
 Dokumen rencana. Langkah 1 tidak memerlukan server, akun Google, atau instalasi MySQL.

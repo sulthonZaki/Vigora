@@ -1,3 +1,5 @@
+> Rencana lama. Acuan saat ini ada di [README](../README.md) dan [status fase](PHASES.md). Backend menggunakan Laravel 13 dan MySQL.
+
 # Vigora · Urutan pengerjaan
 
 Selesaikan satu pengujian sebelum berpindah tahap. Tandai tahap setelah diuji pada perangkat. Paket ini memulai tahap 1.
