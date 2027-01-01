@@ -1,4 +1,4 @@
-import * as SQLite from 'expo-sqlite';
+import * as SQLite from "expo-sqlite";
 
 export type WeightEntry = {
   id: string;
@@ -18,11 +18,14 @@ export type PersonalRecord = {
   created_at: string;
 };
 
-const databasePromise = SQLite.openDatabaseAsync('vigora.db');
+const databasePromise = SQLite.openDatabaseAsync("vigora.db");
 
-async function getDatabase() {
+export async function getDatabase() {
   const db = await databasePromise;
   await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS body_sizes(id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, measured_on TEXT NOT NULL, cm TEXT NOT NULL, created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS progress_deleted(owner_id TEXT NOT NULL,id TEXT NOT NULL,PRIMARY KEY(owner_id,id));
+    CREATE TABLE IF NOT EXISTS progress_sent(owner_id TEXT NOT NULL,id TEXT NOT NULL,PRIMARY KEY(owner_id,id));
     CREATE TABLE IF NOT EXISTS weight_entries (
       id TEXT PRIMARY KEY NOT NULL,
       owner_id TEXT NOT NULL,
@@ -61,21 +64,28 @@ export async function getWeightEntries(ownerId: string) {
   );
 }
 
-export async function addWeightEntry(ownerId: string, weightKg: number, measuredOn: string) {
+export async function addWeightEntry(
+  ownerId: string,
+  weightKg: number,
+  measuredOn: string,
+) {
   if (!ownerId.trim() || !Number.isFinite(weightKg) || weightKg <= 0) {
-    throw new Error('Invalid weight entry');
+    throw new Error("Invalid weight entry");
   }
   const db = await getDatabase();
   await db.runAsync(
     `INSERT INTO weight_entries (id, owner_id, weight_kg, measured_on, created_at)
      VALUES (?, ?, ?, ?, ?)`,
-    makeId('weight'), ownerId, weightKg, measuredOn, new Date().toISOString(),
+    makeId("weight"),
+    ownerId,
+    weightKg,
+    measuredOn,
+    new Date().toISOString(),
   );
 }
 
 export async function deleteWeightEntry(id: string, ownerId: string) {
-  const db = await getDatabase();
-  await db.runAsync('DELETE FROM weight_entries WHERE id = ? AND owner_id = ?', id, ownerId);
+  await removeProgress(ownerId, id, "weight_entries");
 }
 
 export async function getPersonalRecords(ownerId: string) {
@@ -89,22 +99,95 @@ export async function getPersonalRecords(ownerId: string) {
 }
 
 export async function addPersonalRecord(
-  ownerId: string, exerciseName: string, weightKg: number, reps: number, achievedOn: string,
+  ownerId: string,
+  exerciseName: string,
+  weightKg: number,
+  reps: number,
+  achievedOn: string,
 ) {
-  if (!ownerId.trim() || !exerciseName.trim() || !Number.isFinite(weightKg) ||
-      weightKg < 0 || !Number.isInteger(reps) || reps <= 0) {
-    throw new Error('Invalid personal record');
+  if (
+    !ownerId.trim() ||
+    !exerciseName.trim() ||
+    !Number.isFinite(weightKg) ||
+    weightKg < 0 ||
+    !Number.isInteger(reps) ||
+    reps <= 0
+  ) {
+    throw new Error("Invalid personal record");
   }
   const db = await getDatabase();
   await db.runAsync(
     `INSERT INTO personal_records
       (id, owner_id, exercise_name, weight_kg, reps, achieved_on, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    makeId('record'), ownerId, exerciseName.trim(), weightKg, reps, achievedOn, new Date().toISOString(),
+    makeId("record"),
+    ownerId,
+    exerciseName.trim(),
+    weightKg,
+    reps,
+    achievedOn,
+    new Date().toISOString(),
   );
 }
 
 export async function deletePersonalRecord(id: string, ownerId: string) {
+  await removeProgress(ownerId, id, "personal_records");
+}
+
+export const sizes = {
+  chest: "Dada",
+  waist: "Pinggang",
+  hips: "Pinggul",
+  arms: "Lengan",
+  thighs: "Paha",
+  calves: "Betis",
+};
+export type Size = keyof typeof sizes;
+export type BodyEntry = {
+  id: string;
+  measured_on: string;
+  cm: Partial<Record<Size, number>>;
+  created_at: string;
+};
+export async function getBody(owner: string) {
   const db = await getDatabase();
-  await db.runAsync('DELETE FROM personal_records WHERE id = ? AND owner_id = ?', id, ownerId);
+  const rows = await db.getAllAsync<Omit<BodyEntry, "cm"> & { cm: string }>(
+    "SELECT * FROM body_sizes WHERE owner_id=? ORDER BY measured_on DESC,created_at DESC",
+    owner,
+  );
+  return rows.map((row) => ({
+    ...row,
+    cm: JSON.parse(row.cm) as BodyEntry["cm"],
+  }));
+}
+export async function addBody(owner: string, day: string, cm: BodyEntry["cm"]) {
+  const db = await getDatabase();
+  await db.runAsync(
+    "INSERT INTO body_sizes VALUES(?,?,?,?,?)",
+    makeId("measure"),
+    owner,
+    day,
+    JSON.stringify(cm),
+    new Date().toISOString(),
+  );
+}
+export async function removeProgress(
+  owner: string,
+  id: string,
+  table: "weight_entries" | "body_sizes" | "personal_records",
+) {
+  const db = await getDatabase();
+  await db.withExclusiveTransactionAsync(async (tx) => {
+    const result = await tx.runAsync(
+      "DELETE FROM " + table + " WHERE owner_id=? AND id=?",
+      owner,
+      id,
+    );
+    if (result.changes)
+      await tx.runAsync(
+        "INSERT OR IGNORE INTO progress_deleted VALUES(?,?)",
+        owner,
+        id,
+      );
+  });
 }

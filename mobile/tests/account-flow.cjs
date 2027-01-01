@@ -202,25 +202,30 @@ async function test() {
     setNotificationChannelAsync: async () => {},
     getNotificationChannelAsync: async () => ({ importance: 3 }),
     getPermissionsAsync: async () => ({ granted: permitted }),
-    getAllScheduledNotificationsAsync: async () => [...scheduledAlerts.values()],
+    getAllScheduledNotificationsAsync: async () => [
+      ...scheduledAlerts.values(),
+    ],
     scheduleNotificationAsync: async (item) => {
-      assert.equal(scheduledAlerts.has(item.identifier),false);
-      scheduledAlerts.set(item.identifier,item);
+      assert.equal(scheduledAlerts.has(item.identifier), false);
+      scheduledAlerts.set(item.identifier, item);
     },
-    cancelScheduledNotificationAsync: async (id) => scheduledAlerts.delete(id)
+    cancelScheduledNotificationAsync: async (id) => scheduledAlerts.delete(id),
   });
   const reminders = source("services/reminders");
-  assert.equal(await reminders.reconcile(),false);
-  assert.equal(scheduledAlerts.size,0);
-  permitted=true;
+  assert.equal(await reminders.reconcile(), false);
+  assert.equal(scheduledAlerts.size, 0);
+  permitted = true;
   await reminders.reconcile();
   await reminders.reconcile();
-  assert.equal(scheduledAlerts.size,1);
-  const trigger=[...scheduledAlerts.values()][0].trigger;
-  assert.deepEqual([trigger.weekday,trigger.hour,trigger.minute],[1,17,30]);
+  assert.equal(scheduledAlerts.size, 1);
+  const trigger = [...scheduledAlerts.values()][0].trigger;
+  assert.deepEqual(
+    [trigger.weekday, trigger.hour, trigger.minute],
+    [1, 17, 30],
+  );
   await planner.saveDay(owner, planner.emptyDay(7));
   await reminders.reconcile();
-  assert.equal(scheduledAlerts.size,0);
+  assert.equal(scheduledAlerts.size, 0);
   await planner.syncWeek(owner);
   assert.equal((await planner.readWeek(owner))[1].reminder, null);
   await planner.saveDay(owner, planner.emptyDay(1), true);
@@ -326,6 +331,47 @@ async function test() {
   console.log(
     "PASS draft resume, offline finish, volume, records, upload retries, plans and catalog",
   );
+  const analysis = source("services/progress");
+  assert.equal(analysis.validDate("2024-02-29"), true);
+  assert.equal(analysis.validDate("2025-02-29"), false);
+  assert.equal(analysis.validDate("2025-04-31"), false);
+  assert.equal(analysis.firstDay("7 hari", "2024-03-01"), "2024-02-24");
+  assert.equal(analysis.firstDay("30 hari", "2024-03-01"), "2024-02-01");
+  assert.equal(analysis.firstDay("3 bulan", "2024-05-31"), "2024-03-01");
+  assert.equal(analysis.firstDay("1 tahun", "2024-02-29"), "2023-03-01");
+  const stats = analysis.trainingStats(
+    logs,
+    "2000-01-01",
+    "2099-01-01",
+    "Bench Press",
+  );
+  assert.equal(stats.volume, 214);
+  assert.equal(stats.strength[0].value, 20.5);
+  assert.equal(stats.sessions, 1);
+  await progress.addBody(owner, "2024-02-29", { chest: 90, waist: 78.5 });
+  await progress.addPersonalRecord(owner, "Bench Press", 27.5, 8, "2024-02-29");
+  await analysis.syncProgress(owner);
+  await analysis.syncProgress(owner);
+  const remote = (await api.get("progress/overview")).data;
+  assert.equal(
+    remote.entries.filter((item) => item.kind === "record").length,
+    1,
+  );
+  assert.equal(
+    remote.entries.find((item) => item.kind === "measure").cm.waist,
+    78.5,
+  );
+  db.exec("DELETE FROM body_sizes; DELETE FROM progress_sent;");
+  await analysis.syncProgress(owner);
+  const measure = (await progress.getBody(owner))[0];
+  assert.equal(measure.cm.chest, 90);
+  await progress.removeProgress(owner, measure.id, "body_sizes");
+  await analysis.syncProgress(owner);
+  assert.equal(
+    (await api.get("progress/overview")).data.removed[0],
+    measure.id,
+  );
+  console.log("PASS progress ranges, strength, remote restore and deletion");
   assert.equal(await auth.logout(), true);
   assert.equal(storage.size, 0);
   await auth.authenticate("register", {
@@ -339,6 +385,7 @@ async function test() {
     0,
   );
   await assert.rejects(training.syncTraining(owner));
+  assert.equal((await api.get("progress/overview")).data.entries.length, 0);
   await assert.rejects(profile.saveGoal(owner, "strength"));
   await auth.logout();
   databases.get("vigora.db").exec("DELETE FROM profiles");
