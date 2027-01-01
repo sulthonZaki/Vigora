@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
   search: {
     minHeight: 48,
     borderWidth: 1,
-    borderColor: "#D5E4EB",
+    borderColor: colors.border,
     borderRadius: 8,
     backgroundColor: colors.surface,
     color: colors.ink,
@@ -619,7 +619,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: "#D5E4EB",
+    borderColor: colors.border,
     borderRadius: 8,
     backgroundColor: colors.surface,
   },

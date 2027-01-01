@@ -108,8 +108,8 @@ export default function WorkoutSessionScreen() {
 }
 const styles=StyleSheet.create({
   primary:{minHeight:48,borderRadius:8,backgroundColor:colors.primary,alignItems:'center',justifyContent:'center',paddingHorizontal:12},
-  primaryText:{fontWeight:'800',color:colors.ink},
-  timerCard:{backgroundColor:colors.ink,borderRadius:12,padding:22,alignItems:'center',gap:7},
+  primaryText:{fontWeight:'800',color:colors.onPrimary},
+  timerCard:{backgroundColor:colors.background,borderRadius:12,padding:22,alignItems:'center',gap:7},
   timerLabel:{fontSize:10,fontWeight:'800',letterSpacing:1.3,color:'#A8D9D8'},
   timer:{fontSize:42,fontWeight:'800',fontVariant:['tabular-nums'],color:'#FFFFFF'},
   timerTitle:{fontSize:14,fontWeight:'700',color:'#C3D0DC'},
@@ -117,8 +117,8 @@ const styles=StyleSheet.create({
   setNumber:{width:42,paddingBottom:13,fontSize:12,fontWeight:'800',color:colors.ink},
   field:{flex:1,gap:5},
   label:{fontSize:10,fontWeight:'700',color:colors.textSecondary},
-  input:{minHeight:40,borderWidth:1,borderColor:'#D6E1E9',borderRadius:7,paddingHorizontal:8,color:colors.ink,backgroundColor:'#FFFFFF'},
-  check:{width:38,height:40,borderWidth:1,borderColor:'#CFE4E5',borderRadius:7,alignItems:'center',justifyContent:'center',backgroundColor:colors.surface},
+  input:{minHeight:40,borderWidth:1,borderColor: colors.border,borderRadius:7,paddingHorizontal:8,color:colors.ink,backgroundColor:colors.background},
+  check:{width:38,height:40,borderWidth:1,borderColor: colors.border,borderRadius:7,alignItems:'center',justifyContent:'center',backgroundColor:colors.surface},
   checked:{backgroundColor:colors.tint,borderColor:colors.tealText},
   checkText:{fontSize:19,fontWeight:'800',color:colors.tealText},
   notes:{minHeight:88,textAlignVertical:'top',padding:12},

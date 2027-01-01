@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   buttonText: {
-    color: colors.ink,
+    color: colors.onPrimary,
     fontSize: 16,
     fontWeight: "700",
   },

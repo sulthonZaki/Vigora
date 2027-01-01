@@ -37,6 +37,6 @@ const styles = StyleSheet.create({
   points:{alignSelf:'stretch',marginTop:28,padding:18,borderRadius:12,backgroundColor:colors.surface,gap:14},
   point:{fontSize:14,fontWeight:'600',color:colors.ink},
   button:{minHeight:54,borderRadius:8,alignItems:'center',justifyContent:'center',backgroundColor:colors.primary},
-  buttonText:{fontSize:16,fontWeight:'800',color:colors.ink},
+  buttonText:{fontSize:16,fontWeight:'800',color:colors.onPrimary},
   note:{marginTop:14,marginBottom:8,textAlign:'center',fontSize:11,color:colors.textSecondary}
 });

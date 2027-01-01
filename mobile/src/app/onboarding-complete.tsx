@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   buttonText: {
-    color: colors.ink,
+    color: colors.onPrimary,
     fontSize: 16,
     fontWeight: "700",
   },

@@ -9,7 +9,7 @@ import "../lib/google-signin";
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}><QueryClientProvider client={queryClient}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <Stack
         screenOptions={{
           headerShown: false,

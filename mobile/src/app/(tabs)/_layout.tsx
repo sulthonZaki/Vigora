@@ -16,18 +16,19 @@ export default function TabsLayout() {
   const [loaded, error] = useFonts({ PlusJakartaSans_500Medium, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold });
   if (!loaded && !error) return <View style={styles.loading}><ActivityIndicator size="large" color={colors.primary} /></View>;
   return (
-    <Tabs screenOptions={{
+    <Tabs initialRouteName="home" screenOptions={{
       headerShown: false,
       tabBarActiveTintColor: colors.tealText,
       tabBarInactiveTintColor: colors.textSecondary,
-      tabBarStyle: { backgroundColor: colors.surface, borderTopColor: '#E6ECF3', paddingTop: 5 },
+      tabBarStyle: { backgroundColor: colors.surface, borderColor: colors.border, paddingTop: 5 },
       tabBarLabelStyle: { fontSize: 10, fontFamily: font.bold },
       tabBarItemStyle: { paddingVertical: 2 },
       tabBarHideOnKeyboard: true,
     }}>
+      <Tabs.Screen name="workout-session" options={{ href: null }} />
       <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: tabIcon('home') }} />
       <Tabs.Screen name="workout" options={{ title: 'Workout', tabBarIcon: tabIcon('workout') }} />
-      <Tabs.Screen name="ai-coach" options={{ title: 'AI Coach', tabBarIcon: () => <View style={styles.coachIcon}><VigoraIcon name="coach" color={colors.ink} size={24} /></View> }} />
+      <Tabs.Screen name="ai-coach" options={{ title: 'AI Coach', tabBarIcon: () => <View style={styles.coachIcon}><VigoraIcon name="coach" color={colors.onPrimary} size={24} /></View> }} />
       <Tabs.Screen name="nutrition" options={{ title: 'Nutrition', tabBarIcon: tabIcon('nutrition') }} />
       <Tabs.Screen name="progress" options={{ title: 'Progress', tabBarIcon: tabIcon('progress') }} />
     </Tabs>

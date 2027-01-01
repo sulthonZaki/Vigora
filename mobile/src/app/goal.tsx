@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     padding: 18,
     borderWidth: 1,
-    borderColor: "#DFE8EE",
+    borderColor: colors.border,
     borderRadius: 8,
     backgroundColor: colors.surface,
   },
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   buttonText: {
-    color: colors.ink,
+    color: colors.onPrimary,
     fontSize: 16,
     fontWeight: "700",
   },
