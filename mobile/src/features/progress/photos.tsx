@@ -1,5 +1,6 @@
+import { DateField } from "../../components/DateField";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Image, Text, TextInput, View } from "react-native";
+import { Alert, Image, Text, View } from "react-native";
 import * as Picker from "expo-image-picker";
 import {
   Action,
@@ -158,20 +159,7 @@ export function Photos({ owner }: { owner: string }) {
     <>
       <Card>
         <Section title="Foto progres" />
-        <Text style={s.secondary}>Tanggal foto · YYYY-MM-DD</Text>
-        <TextInput
-          accessibilityLabel="Tanggal foto"
-          value={day}
-          onChangeText={setDay}
-          maxLength={10}
-          style={{
-            padding: 12,
-            minHeight: 48,
-            backgroundColor: c.background,
-            color: c.ink,
-            borderRadius: 10,
-          }}
-        />
+        <DateField label="Tanggal foto" value={day} onChange={setDay} />
         <Action
           text={busy ? "Memproses…" : "Pilih foto dari galeri"}
           onPress={() => void choose()}

@@ -1,3 +1,4 @@
+import { DateField } from "../../components/DateField";
 import { useRef } from "react";
 import { Action } from "../../components/Dashboard";
 import {
@@ -357,11 +358,10 @@ function ProgressContent({
               placeholder="Contoh: 68,5"
               numeric
             />
-            <Field
+            <DateField
               label="Tanggal pengukuran"
               value={weightDate}
               onChange={setWeightDate}
-              placeholder="YYYY-MM-DD"
             />
             <PrimaryButton
               label={saving ? "Menyimpan…" : "Simpan pengukuran"}
@@ -432,11 +432,10 @@ function ProgressContent({
                 />
               </View>
             </View>
-            <Field
+            <DateField
               label="Tanggal rekor"
               value={recordDate}
               onChange={setRecordDate}
-              placeholder="YYYY-MM-DD"
             />
             <PrimaryButton
               label={saving ? "Menyimpan…" : "Simpan rekor"}

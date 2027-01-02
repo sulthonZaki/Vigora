@@ -1,3 +1,4 @@
+import { DateField } from "../../components/DateField";
 import { useState, useRef } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import Svg, { Circle, Line, Polyline } from "react-native-svg";
@@ -330,13 +331,7 @@ export function Measurements({
             </View>
           ))}
         </View>
-        <Text style={s.rowTitle}>Tanggal · YYYY-MM-DD</Text>
-        <TextInput
-          style={input}
-          value={day}
-          onChangeText={setDay}
-          accessibilityLabel="Tanggal pengukuran"
-        />
+        <DateField label="Tanggal pengukuran" value={day} onChange={setDay} />
         {!!error && (
           <Text accessibilityRole="alert" style={{ color: c.error }}>
             {error}
