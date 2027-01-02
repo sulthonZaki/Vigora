@@ -39,8 +39,12 @@
 - [x] Sinkronisasi pengukuran dan perbandingan foto privat.
 - [ ] Verifikasi dua tema, galeri dan grafik di HP. Lihat [panduan fase 6](PROGRESS.md).
 
+## Fase 7 · Nutrition Tracker
+- [x] Katalog, jurnal per waktu makan, porsi, riwayat dan sinkronisasi.
+- [x] Target kalori dan makro, ringkasan Home dan kalender tanggal Progress.
+- [ ] Verifikasi di HP mengikuti [panduan fase 7](NUTRITION.md).
+
 ## Berikutnya
-- [ ] 7. Integrasi jurnal nutrisi dengan API.
 - [ ] 8. AI Trainer melalui Laravel.
 - [ ] 9. Profil, preferensi dan keamanan akun.
 - [ ] 10. Pengujian lintas modul, optimasi dan rilis.

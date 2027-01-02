@@ -1,5 +1,7 @@
 # Vigora · Elevate Your Strength
 
+Dari fase 6, ikuti [panduan jurnal nutrisi dan kalender](docs/NUTRITION.md).
+
 Dari fase 5, ikuti [panduan Progress Analytics](docs/PROGRESS.md).
 
 Dari fase 4, ikuti [panduan kalender dan pengingat](docs/PLANNER.md).
