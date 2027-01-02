@@ -167,7 +167,7 @@ function ProgressContent({
     ) {
       Alert.alert(
         "Periksa data",
-        "Masukkan berat badan yang valid dan tanggal dengan format YYYY-MM-DD.",
+        "Masukkan berat badan yang valid dan pilih tanggal pengukuran.",
       );
       return;
     }
@@ -201,7 +201,7 @@ function ProgressContent({
     ) {
       Alert.alert(
         "Periksa data",
-        "Isi nama gerakan, beban nol atau lebih, repetisi bilangan bulat, dan tanggal YYYY-MM-DD.",
+        "Isi nama gerakan, beban nol atau lebih, repetisi bilangan bulat, dan pilih tanggal rekor.",
       );
       return;
     }
@@ -349,7 +349,7 @@ function ProgressContent({
           <Section title="Catat berat badan" />
           <Card>
             <Text style={styles.help}>
-              Catat pengukuran baru. Gunakan tanggal YYYY-MM-DD.
+              Catat berat badan dan ketuk kalender untuk memilih tanggal.
             </Text>
             <Field
               label="Berat badan (kg)"
