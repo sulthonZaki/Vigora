@@ -108,6 +108,15 @@ async function test() {
   await profile.saveNutritionTarget(owner, 2300, 100, 260, 60);
   assert.equal(await auth.restoreSession(), "/home");
   const day = "2027-01-01";
+  const oldJournal = new DatabaseSync(":memory:");
+  databases.set("journal-" + owner + ".db", oldJournal);
+  oldJournal.exec(`CREATE TABLE nutrition_entries(id TEXT PRIMARY KEY, food_name TEXT, serving_label TEXT, servings REAL, calories REAL, protein_g REAL, carbs_g REAL, fat_g REAL, logged_on TEXT, created_at TEXT);
+  INSERT INTO nutrition_entries VALUES ('legacy','Tempe','100 g',0.5,200,20,8,10,'2025-01-01','2025-01-01T01:00:00.000Z');`);
+  const previous = await journal.getNutritionEntries("2025-01-01");
+  assert.equal(previous[0].category, "other");
+  assert.equal(previous[0].servings, 0.5);
+  await journal.addWaterAmount(day, -250);
+  assert.equal(await journal.getWaterAmount(day), 0);
   await journal.addWaterAmount(day, 250);
   await journal.addNutritionEntry({
     food_name: "Nasi",
@@ -159,6 +168,49 @@ async function test() {
   } finally {
     api.interceptors.request.eject(fail);
   }
+  const meals = source("services/nutrition");
+  await meals.syncMeals(owner, "2025-01-01");
+  assert.equal(meals.totals(await journal.getNutritionEntries("2025-01-01")).calories, 100);
+  console.log("PASS legacy journal import and remote reload");
+  const catalog = await meals.catalog(owner);
+  assert.equal(catalog.find((f) => f.food_name === "Nasi").calories, 180);
+  await meals.syncMeals(owner, day);
+  assert.equal((await journal.getNutritionEntries(day)).length, 1);
+  await meals.saveGoals(owner, {
+    calorie_target: 2200,
+    protein_target: 110,
+    carb_target: 250,
+    fat_target: 65,
+  });
+  assert.equal((await profile.getProfile(owner)).calorie_target, 2200);
+  const mealOffline = api.interceptors.request.use(() => {
+    throw Error("offline");
+  });
+  await journal.editNutritionEntry({
+    ...food,
+    category: "breakfast",
+    servings: 0.75,
+  });
+  await assert.rejects(meals.syncMeals(owner, day));
+  assert.equal(
+    meals.totals(await journal.getNutritionEntries(day)).calories,
+    75,
+  );
+  api.interceptors.request.eject(mealOffline);
+  await meals.syncMeals(owner, day);
+  assert.equal(
+    (await journal.getNutritionEntries(day))[0].category,
+    "breakfast",
+  );
+  await journal.deleteNutritionEntry(food.id);
+  await meals.syncMeals(owner, day);
+  assert.equal((await journal.getNutritionEntries(day)).length, 0);
+  assert.equal(
+    (await dashboard.refreshDashboard(owner, day)).data.nutrition.calories,
+    0,
+  );
+  await journal.addNutritionEntry({ ...food, servings: 1.5 });
+  await meals.syncMeals(owner, day);
   const planner = source("services/planner");
   assert.equal(planner.notificationDay(7), 1);
   assert.equal(planner.notificationDay(1), 2);

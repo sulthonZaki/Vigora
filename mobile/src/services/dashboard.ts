@@ -1,3 +1,4 @@
+import { syncMeals, totals } from "./nutrition";
 import * as SQLite from "expo-sqlite";
 import { z } from "zod";
 import { getNutritionEntries, getWaterAmount } from "../data/nutrition";
@@ -102,18 +103,11 @@ export async function refreshDashboard(
       };
   }
   const weight = weights.find((entry) => entry.measured_on <= day);
-  const nutrition = food.reduce(
-    (totals, item) => ({
-      calories: totals.calories + item.calories * item.servings,
-      protein: totals.protein + item.protein_g * item.servings,
-      carbs: totals.carbs + item.carbs_g * item.servings,
-      fat: totals.fat + item.fat_g * item.servings,
-      water_ml: totals.water_ml,
-    }),
-    { calories: 0, protein: 0, carbs: 0, fat: 0, water_ml: Math.max(0, water) },
-  );
+  const nutrition = { ...totals(food), water_ml: Math.max(0, water) };
   checkOwner(owner);
   try {
+    await syncMeals(owner).catch(() => {});
+    checkOwner(owner);
     const result = await api.put(
       "dashboard/snapshot",
       {
