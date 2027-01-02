@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NutritionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\ScheduleController;
@@ -48,6 +49,14 @@ Route::prefix('v1')->group(function () {
         Route::post('progress/photos', [ProgressController::class, 'upload'])->middleware('throttle:10,1');
         Route::get('progress/photos/{id}', [ProgressController::class, 'view'])->whereNumber('id');
         Route::delete('progress/photos/{id}', [ProgressController::class, 'remove'])->whereNumber('id');
+        Route::get('foods/{id?}', [NutritionController::class, 'foods'])->whereNumber('id');
+        Route::get('nutrition/daily', [NutritionController::class, 'daily']);
+        Route::match(['get', 'put'], 'nutrition/goals', [NutritionController::class, 'goals']);
+        Route::post('nutrition/sync', [NutritionController::class, 'sync']);
+        Route::get('meals', [NutritionController::class, 'index']);
+        Route::post('meals', [NutritionController::class, 'store']);
+        Route::put('meals/{id}', [NutritionController::class, 'store']);
+        Route::delete('meals/{id}', [NutritionController::class, 'destroy']);
         Route::get('dashboard', [DashboardController::class, 'show']);
         Route::put('dashboard/snapshot', [DashboardController::class, 'sync']);
         Route::put('dashboard/target', [DashboardController::class, 'target']);

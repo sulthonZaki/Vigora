@@ -67,6 +67,12 @@ class DashboardService
             $cursor = $cursor->subDay();
         }
 
+        // Synced meals are shared across devices. Only water remains per device.
+        $journal = app(NutritionService::class);
+        if ($journal->meals($user)->where('logged_on', $day)->exists()) {
+            $nutrition = $journal->totals($journal->entries($user, $day)) + ['water_ml' => $nutrition['water_ml']];
+        }
+
         return [
             'day' => $day, 'name' => $user->name, 'goal' => $profile->goal,
             'week' => $week, 'active_days' => count(array_filter(array_column($week, 'count'))),
